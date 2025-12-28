@@ -47,6 +47,24 @@ const Errors = () => {
   return <div className="ErrorsPane">{content}</div>;
 };
 
+const Devices = () => {
+  const { t } = useIdeTranslation();
+
+  if (!("usb" in navigator)) {
+    return <div className="DevicesPane">
+      <p className="info-pane-placeholder">
+        {t("info.devices.unsupported")}
+      </p>
+    </div>;
+  }
+
+  return <div className="DevicesPane">
+    <p className="info-pane-placeholder">
+      {t("info.devices.placeholder")}
+    </p>
+  </div>;
+};
+
 type InfoDisclosureProps = { tabContentId: string };
 const InfoDisclosure: React.FC<InfoDisclosureProps> = ({ tabContentId }) => {
   const { t } = useIdeTranslation();
@@ -124,6 +142,9 @@ export const InfoPanel = () => {
         </Tab>
         <Tab eventKey="errors" title={t("info.errors.tab-title")}>
           <Errors />
+        </Tab>
+        <Tab eventKey="devices" title={t("info.devices.tab-title")}>
+          <Devices />
         </Tab>
       </Tabs>
       {isCollapsed ? (
