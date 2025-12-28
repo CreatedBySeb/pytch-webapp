@@ -21,7 +21,7 @@ import {
 } from "../user-interaction-count";
 
 export type ActorPropertiesTabKey = "code" | "appearances" | "sounds";
-export type InfoPanelTabKey = "output" | "errors";
+export type InfoPanelTabKey = "output" | "errors" | "devices";
 
 export type InfoPanelState = "collapsed" | "expanded";
 
