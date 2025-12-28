@@ -59,6 +59,7 @@
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "@types/w3c-web-usb": "^1.0.13",
     "@vitejs/plugin-react": "^5.1.1",
     "chai": "^4.3.7",
     "cypress": "^13.17.0",
