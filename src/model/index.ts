@@ -1,18 +1,18 @@
-import { IClipArtGallery, clipArtGallery } from "./clipart-gallery";
+import { clipArtGallery, IClipArtGallery } from "./clipart-gallery";
 import {
   NavigationRequestQueue,
   navigationRequestQueue,
 } from "./navigation-request-queue";
-import { projectCollection, IProjectCollection } from "./projects";
+import { IProjectCollection, projectCollection } from "./projects";
 import {
+  errorReportList,
   ideLayout,
+  IErrorReportList,
   IIDELayout,
-  userConfirmations,
+  IPlainTextPane,
   IUserConfirmations,
   standardOutputPane,
-  IPlainTextPane,
-  errorReportList,
-  IErrorReportList,
+  userConfirmations,
 } from "./ui";
 
 import {
@@ -20,32 +20,33 @@ import {
   editState as jrEditState,
 } from "./junior/edit-state";
 
-import { activeProject, IActiveProject } from "./project";
-import { tutorialCollection, ITutorialCollection } from "./tutorials";
-import { reloadServer, IReloadServer } from "./live-reload";
-import { userTextInput, IUserTextInput } from "./user-text-input";
-import { variableWatchers, IVariableWatchers } from "./variable-watchers";
+import { ActionCreator, Actions, State, ThunkCreator } from "easy-peasy";
 import {
   demoFromZipfileURL,
   IDemoFromZipfileURL,
 } from "./demo-from-zipfile-url";
+import { IReloadServer, reloadServer } from "./live-reload";
+import { activeProject, IActiveProject } from "./project";
 import {
   projectFromSpecimenFlow,
   ProjectFromSpecimenFlow,
 } from "./project-from-specimen";
-import { ActionCreator, Actions, State, ThunkCreator } from "easy-peasy";
+import { ITutorialCollection, tutorialCollection } from "./tutorials";
+import { IUserTextInput, userTextInput } from "./user-text-input";
+import { IVariableWatchers, variableWatchers } from "./variable-watchers";
 
 import {
   GoogleDriveIntegration,
   googleDriveIntegration,
 } from "./google-drive-import-export";
+import { I18nContextState, i18nContextState } from "./i18n";
 import {
   StandalonePlayDemoState,
   standalonePlayDemoState,
 } from "./standalone-play-demo";
-import { I18nContextState, i18nContextState } from "./i18n";
 
 import { useStoreActions, useStoreState } from "../store";
+import { devices, Devices } from "./devices";
 import { discoverableDemos, IDiscoverableDemos } from "./discoverable-demos";
 
 export interface IPytchAppModel {
@@ -68,6 +69,7 @@ export interface IPytchAppModel {
   standalonePlayDemoState: StandalonePlayDemoState;
   i18nContextState: I18nContextState;
   discoverableDemos: IDiscoverableDemos;
+  devices: Devices;
 }
 
 export type PytchAppModelActions = Actions<IPytchAppModel>;
@@ -92,6 +94,7 @@ export const pytchAppModel: IPytchAppModel = {
   standalonePlayDemoState,
   i18nContextState,
   discoverableDemos,
+  devices,
 };
 
 export function useFlowState<ResultT>(

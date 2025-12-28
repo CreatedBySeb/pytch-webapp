@@ -2,6 +2,7 @@ import React, { useId, useRef } from "react";
 import { useStoreState } from "../../store";
 import { useJrEditActions, useJrEditState } from "./hooks";
 import { InfoPanelTabKey as TabKey } from "../../model/junior/edit-state";
+import { deviceManager } from "../../skulpt-connection/device-manager";
 import { Tabs, TabWithTypedKey } from "../TabWithTypedKey";
 import { ErrorReportList } from "./ErrorReportList";
 
@@ -50,7 +51,7 @@ const Errors = () => {
 const Devices = () => {
   const { t } = useIdeTranslation();
 
-  if (!("usb" in navigator)) {
+  if (!deviceManager.supported) {
     return <div className="DevicesPane">
       <p className="info-pane-placeholder">
         {t("info.devices.unsupported")}
@@ -58,10 +59,24 @@ const Devices = () => {
     </div>;
   }
 
+  const pair = () => deviceManager.pairDevice();
+  const devices = useStoreState((state) => state.devices.devices);
+
   return <div className="DevicesPane">
-    <p className="info-pane-placeholder">
-      {t("info.devices.placeholder")}
-    </p>
+    <ul>
+      {
+        devices.map((d) => {
+          return <li key={d.serialNumber}>
+            micro:bit V{d.revision[0]} ({d.serialNumber})
+          </li>;
+        })
+      }
+      <li>
+        <Button onClick={pair}>
+          {t("info.devices.pair")}
+        </Button>
+      </li>
+    </ul>
   </div>;
 };
 
