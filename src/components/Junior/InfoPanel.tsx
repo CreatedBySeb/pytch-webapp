@@ -60,29 +60,35 @@ const Devices = () => {
   }
 
   const pair = () => deviceManager.pairDevice();
+  const activeDevice = useStoreState((state) => state.devices.active);
   const devices = useStoreState((state) => state.devices.devices);
 
   return <div className="DevicesPane">
     <ul>
       {
         devices.map((d) => {
-          let status: string;
+          const active = d.serialNumber === activeDevice;
+          const disabled = active || d.status !== MicroBitStatus.READY;
+          let status = (active) ? `[${t("info.devices.active")}] ` : "";
 
           switch (d.status) {
             case MicroBitStatus.ERRORED:
-              status = t("info.devices.statuses.errored");
+              status += `[${t("info.devices.statuses.errored")}]`;
               break;
             case MicroBitStatus.PENDING:
             case MicroBitStatus.CONNECTED:
-              status = t("info.devices.statuses.pending");
+              status += `[${t("info.devices.statuses.pending")}]`;
               break;
             case MicroBitStatus.READY:
-              status = t("info.devices.statuses.ready");
+              status += `[${t("info.devices.statuses.ready")}]`;
               break;
           }
 
           return <li key={d.serialNumber}>
-            micro:bit V{d.revision[0]} [{status}] ({d.serialNumber})
+            micro:bit V{d.revision[0]} {status} ({d.serialNumber})
+            <Button variant="outline-primary" disabled={disabled}>
+              {t("info.devices.make-active")}
+            </Button>
           </li>;
         })
       }
