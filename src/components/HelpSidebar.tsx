@@ -403,6 +403,7 @@ function sectionHasNoEntries(
 const HelpSidebarSection: React.FC<HelpSidebarSectionProps> = ({
   sectionSlug,
   sectionHeading,
+  help,
   entries,
   workContext,
 }) => {
@@ -423,6 +424,7 @@ const HelpSidebarSection: React.FC<HelpSidebarSectionProps> = ({
   ) : (
     renderedEntries
   );
+  const helpElements = help && helpElementsFromProps({ help, workContext });
 
   const categoryClass = `category-${sectionSlug}`;
   const className = classNames("HelpSidebarSection", categoryClass);
@@ -434,6 +436,9 @@ const HelpSidebarSection: React.FC<HelpSidebarSectionProps> = ({
           <span className="content">{sectionHeading}</span>
         </h1>
       </HelpNodeSummary>
+      { helpElements && (
+        <div className="section-help"><HelpText help={helpElements} /></div>
+      ) }
       {content}
     </details>
   );
@@ -467,6 +472,7 @@ const HelpSidebarContent: React.FC<HelpSidebarContentProps> = ({ content }) => {
             key={section.sectionSlug}
             sectionSlug={section.sectionSlug}
             sectionHeading={section.sectionHeading}
+            help={section.help}
             entries={section.entries}
             workContext={workContext}
           ></HelpSidebarSection>

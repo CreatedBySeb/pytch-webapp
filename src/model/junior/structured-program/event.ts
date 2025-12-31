@@ -20,6 +20,10 @@ const zEventDescriptorMessageReceived = z.strictObject({
   kind: z.literal("message-received"),
   message: z.string(),
 });
+const zEventDescriptorMicroBit = z.strictObject({
+  kind: z.literal("microbit"),
+  event: z.string(),
+})
 
 export const zEventDescriptor = z.discriminatedUnion("kind", [
   zEventDescriptorGreenFlag,
@@ -27,6 +31,7 @@ export const zEventDescriptor = z.discriminatedUnion("kind", [
   zEventDescriptorStartAsClone,
   zEventDescriptorKeyPressed,
   zEventDescriptorMessageReceived,
+  zEventDescriptorMicroBit,
 ]);
 export type EventDescriptor = z.infer<typeof zEventDescriptor>;
 

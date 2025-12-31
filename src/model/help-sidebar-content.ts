@@ -30,15 +30,6 @@ import { zActorKind } from "./junior/structured-program/actor";
  * the full basename.
  * */
 
-/** Marker that the following entries belong to this section, until the
- * next `heading` entry. */
-const zHeadingEntry = z.strictObject({
-  kind: z.literal("heading"),
-  sectionSlug: z.string(),
-  heading: z.string(),
-});
-export type HelpSidebarHeadingEntry = z.infer<typeof zHeadingEntry>;
-
 /** Help text for one entry: universal; by program-kind; or by
  * actor-kind within per-method.
  */
@@ -58,6 +49,16 @@ export const zHelpEntryContent = z.union([
   }),
 ]);
 export type HelpEntryContent = z.infer<typeof zHelpEntryContent>;
+
+/** Marker that the following entries belong to this section, until the
+ * next `heading` entry. */
+const zHeadingEntry = z.strictObject({
+  kind: z.literal("heading"),
+  sectionSlug: z.string(),
+  heading: z.string(),
+  help: z.optional(zHelpEntryContent),
+});
+export type HelpSidebarHeadingEntry = z.infer<typeof zHeadingEntry>;
 
 /** Python code for a `pure-python` entry, which can be universal; or
  * given for each program-kind separately. */
