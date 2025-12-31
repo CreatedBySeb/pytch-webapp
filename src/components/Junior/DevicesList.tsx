@@ -61,9 +61,15 @@ export const DevicesList = () => {
               )
             }
 
-            <ButtonGroup aria-label="Device controls">
-              <Button variant="outline-primary" disabled={disabled}>
-                {t("info.devices.make-active")}
+            <ButtonGroup aria-label={t("info.devices.device-controls.aria-label")}>
+              <Button variant="outline-primary" disabled={disabled} onClick={() => deviceManager.setActive(d.serialNumber)}>
+                {t("info.devices.device-controls.make-active")}
+              </Button>
+              <Button variant="outline-danger" onClick={() => deviceManager.disconnect(d.serialNumber)}>
+                {t("info.devices.device-controls.disconnect")}
+              </Button>
+              <Button variant="outline-danger" onClick={() => deviceManager.disconnect(d.serialNumber, true)}>
+                {t("info.devices.device-controls.forget")}
               </Button>
             </ButtonGroup>
           </li>;
