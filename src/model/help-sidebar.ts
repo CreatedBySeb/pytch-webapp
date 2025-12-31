@@ -40,6 +40,7 @@ export type HeadingElementDescriptor = HelpElementDescriptorCommon & {
   kind: "heading";
   sectionSlug: string;
   heading: string;
+  help?: HelpContentFromContext;
 };
 
 ///////////////////////////////////////////////////////////////////////
@@ -393,6 +394,7 @@ const makeHelpElementDescriptor = (
 export type HelpSectionContent = {
   sectionSlug: string;
   sectionHeading: string;
+  help: HelpContentFromContext | undefined;
   entries: Array<HelpElementDescriptor>;
 };
 
@@ -404,6 +406,7 @@ const groupHelpIntoSections = (rawHelpData: unknown): HelpContent => {
   let currentSection: HelpSectionContent = {
     sectionSlug: "will-be-discarded",
     sectionHeading: "Will be discarded",
+    help: undefined,
     entries: [],
   };
 
@@ -411,10 +414,15 @@ const groupHelpIntoSections = (rawHelpData: unknown): HelpContent => {
 
   for (const entry of helpData) {
     if (entry.kind === "heading") {
+      const help = entry.help
+        ? makeHelpContentLut(entry.help, zActorKind.options)
+        : undefined;
+
       sections.push(currentSection);
       currentSection = {
         sectionSlug: entry.sectionSlug,
         sectionHeading: entry.heading,
+        help,
         entries: [],
       };
     } else {
