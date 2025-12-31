@@ -4,6 +4,7 @@ import { useJrEditActions, useJrEditState } from "./hooks";
 import { InfoPanelTabKey as TabKey } from "../../model/junior/edit-state";
 import { deviceManager, MicroBitStatus } from "../../skulpt-connection/device-manager";
 import { Tabs, TabWithTypedKey } from "../TabWithTypedKey";
+import { DevicesList } from "./DevicesList";
 import { ErrorReportList } from "./ErrorReportList";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -51,54 +52,16 @@ const Errors = () => {
 const Devices = () => {
   const { t } = useIdeTranslation();
 
-  if (!deviceManager.supported) {
-    return <div className="DevicesPane">
+  const content =
+    (!deviceManager.supported) ? (
       <p className="info-pane-placeholder">
         {t("info.devices.unsupported")}
       </p>
-    </div>;
-  }
+    ) : (
+      <DevicesList />
+    );
 
-  const pair = () => deviceManager.pairDevice();
-  const activeDevice = useStoreState((state) => state.devices.active);
-  const devices = useStoreState((state) => state.devices.devices);
-
-  return <div className="DevicesPane">
-    <ul>
-      {
-        devices.map((d) => {
-          const active = d.serialNumber === activeDevice;
-          const disabled = active || d.status !== MicroBitStatus.READY;
-          let status = (active) ? `[${t("info.devices.active")}] ` : "";
-
-          switch (d.status) {
-            case MicroBitStatus.ERRORED:
-              status += `[${t("info.devices.statuses.errored")}]`;
-              break;
-            case MicroBitStatus.PENDING:
-            case MicroBitStatus.CONNECTED:
-              status += `[${t("info.devices.statuses.pending")}]`;
-              break;
-            case MicroBitStatus.READY:
-              status += `[${t("info.devices.statuses.ready")}]`;
-              break;
-          }
-
-          return <li key={d.serialNumber}>
-            micro:bit V{d.revision[0]} {status} ({d.serialNumber})
-            <Button variant="outline-primary" disabled={disabled}>
-              {t("info.devices.make-active")}
-            </Button>
-          </li>;
-        })
-      }
-      <li>
-        <Button onClick={pair}>
-          {t("info.devices.pair")}
-        </Button>
-      </li>
-    </ul>
-  </div>;
+  return <div className="DevicesPane">{content}</div>;
 };
 
 type InfoDisclosureProps = { tabContentId: string };
