@@ -1,13 +1,16 @@
-import React from "react";
-import { Badge, Button, ButtonGroup, Spinner } from "react-bootstrap";
-import { useTranslation } from "react-i18next";
+import React, { useMemo } from "react";
+import { Alert, Badge, Button, ButtonGroup, Spinner } from "react-bootstrap";
+import { Trans, useTranslation } from "react-i18next";
 import { deviceManager, MicroBitDevice, MicroBitStatus } from "../../skulpt-connection/device-manager";
-import { useStoreState } from "../../store";
+import { useStoreActions, useStoreState } from "../../store";
 import { AddSomethingSingleButton } from "./AddSomethingButton";
+import { IModuleImport } from "../../model/project";
 
 const useIdeTranslation = () => useTranslation("ide");
 
 type DeviceItemProps = { device: MicroBitDevice };
+
+const MICROBIT_IMPORT: IModuleImport = { as: "microbit", module: "pytch.microbit" };
 
 const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
   const { t } = useIdeTranslation();
@@ -77,10 +80,55 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
 
 export const DevicesList = () => {
   const { t } = useIdeTranslation();
-  const pair = () => deviceManager.pairDevice();
+
+  const activeDevice = useStoreState((state) => state.devices.active);
   const devices = useStoreState((state) => state.devices.devices);
+  const program  = useStoreState((state) => state.activeProject.project.program);
+  const imports = useStoreState((state) => state.activeProject.moduleImports);
+
+  const addImport = useStoreActions((actions) => actions.activeProject.addModuleImport);
+  const pair = () => deviceManager.pairDevice();
+
+  const hasImport = useMemo(() => {
+    if (program.kind === "per-method") return true;
+    return imports.find(({ module }) => module === "pytch.microbit") !== undefined;
+  }, [imports]);
+
+  const microbitModule = <code>pytch.microbit</code>;
 
   return <>
+    { activeDevice && !hasImport && (
+      <Alert variant="warning">
+        <span>
+          <Trans
+            i18nKey="info.devices.hints.no-import"
+            ns="ide"
+            components={{ microbitModule }}
+          />
+        </span>
+        <Button variant="outline-primary" onClick={() => addImport(MICROBIT_IMPORT)}>
+          {t("info.devices.add-import")}
+        </Button>
+      </Alert>
+    ) }
+    { hasImport && !activeDevice && (
+      <Alert variant="warning">
+        <span>
+          <Trans
+            i18nKey="info.devices.hints.no-device"
+            ns="ide"
+            components={{ microbitModule }}
+          />
+        </span>
+      </Alert>
+    ) }
+    { !hasImport && !activeDevice && (
+      <Alert variant="secondary">
+        <span>
+          {t("info.devices.hints.no-device-or-import")}
+        </span>
+      </Alert>
+    ) }
     <ul>
       {
         devices.map((d) => <DeviceItem key={d.serialNumber} device={d} />)
