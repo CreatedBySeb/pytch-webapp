@@ -493,6 +493,26 @@ export const useHatBlockLabel = (
       return t("hat-block-label.message-received", {
         replace: { message: event.message },
       });
+    case "microbit:button":
+      return t("hat-block-label.microbit.button", {
+        replace: { button: event.button },
+      });
+    case "microbit:gesture":
+      return t("hat-block-label.microbit.gesture", {
+        replace: { button: event.gesture },
+      });
+    case "microbit:pin_high":
+      return t("hat-block-label.microbit.pin_high", {
+        replace: { pin: event.pin },
+      });
+    case "microbit:pin_low":
+      return t("hat-block-label.microbit.pin_low", {
+        replace: { pin: event.pin },
+      });
+    case "microbit:sound":
+      return t("hat-block-label.microbit.sound", {
+        replace: { level: event.level },
+      });
     default:
       return assertNever(event);
   }

@@ -7,6 +7,7 @@ import { useStoreActions } from "../../store";
 import {
   ActorKind,
   EventDescriptor,
+  EventDescriptorKindOps,
   HandlerUpsertionOperation,
   Uuid,
 } from "../../model/junior/structured-program";
@@ -66,6 +67,66 @@ const HatContentNub: React.FC<HatBlockContentProps> = ({
           ns="ide"
           components={{
             msg: <span className="message-content">{message}</span>,
+          }}
+        />
+      );
+    }
+    case "microbit:button": {
+      const button = variant === "kind-chosen" ? " " : event.button;
+      return (
+        <Trans
+          i18nKey="hat-block-content.microbit.button"
+          ns="ide"
+          components={{
+            button: <span className="key-content">{button}</span>,
+          }}
+        />
+      );
+    }
+    case "microbit:gesture": {
+      const gesture = variant === "kind-chosen" ? " " : event.gesture;
+      return (
+        <Trans
+          i18nKey="hat-block-content.microbit.gesture"
+          ns="ide"
+          components={{
+            gesture: <span className="key-content">{gesture}</span>,
+          }}
+        />
+      );
+    }
+    case "microbit:pin_high": {
+      const pin = variant === "kind-chosen" ? " " : event.pin;
+      return (
+        <Trans
+          i18nKey="hat-block-content.microbit.pin_high"
+          ns="ide"
+          components={{
+            pin: <span className="key-content">{pin}</span>,
+          }}
+        />
+      );
+    }
+    case "microbit:pin_low": {
+      const pin = variant === "kind-chosen" ? " " : event.pin;
+      return (
+        <Trans
+          i18nKey="hat-block-content.microbit.pin_low"
+          ns="ide"
+          components={{
+            pin: <span className="key-content">{pin}</span>,
+          }}
+        />
+      );
+    }
+    case "microbit:sound": {
+      const level = variant === "kind-chosen" ? " " : event.level;
+      return (
+        <Trans
+          i18nKey="hat-block-content.microbit.sound"
+          ns="ide"
+          components={{
+            level: <span className="key-content">{level}</span>,
           }}
         />
       );
@@ -152,9 +213,11 @@ export const HatBlock: React.FC<HatBlockProps> = ({
       onDispose: focusContext.onDisposeDeleteScript,
     });
 
+  const kindClassName = EventDescriptorKindOps.className(event.kind);
+
   return (
     <div
-      className="HatBlock"
+      className={(kindClassName) ? ("HatBlock " + kindClassName) : "HatBlock"}
       onDoubleClick={onChangeHatBlock}
       data-event-handler-kind={event.kind}
     >

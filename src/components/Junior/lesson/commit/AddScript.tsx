@@ -6,6 +6,11 @@ import { InlineAddSomethingButton } from "../../AddSomethingButton";
 import { DisplayScript } from "./ScriptDiff";
 import { EventDescriptorKindOps } from "../../../../model/junior/structured-program";
 
+// This is used to work around the fact that i18next assigns special significance
+// to the ':' character and we need const types to type check the translation keys,
+// but our event kind contains a ':'
+type NormalizedEventKind<T extends string> = T extends `${infer L}:${infer R}` ? `${L}.${R}` : T;
+
 export const AddScript: React.FC<LearnerTaskCommitAddScript> = ({
   path,
   event,
@@ -21,7 +26,7 @@ export const AddScript: React.FC<LearnerTaskCommitAddScript> = ({
     event.kind
   ) && (
     <>
-      <p>{t(`commit.add-script.fill-in-argument.${event.kind}`)}</p>
+      <p>{t(`commit.add-script.fill-in-argument.${event.kind.replace(":", ".") as NormalizedEventKind<typeof event.kind>}`)}</p>
       <DisplayHatBlock
         actorKind={actorKind}
         event={event}
