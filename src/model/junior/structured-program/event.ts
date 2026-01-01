@@ -20,10 +20,26 @@ const zEventDescriptorMessageReceived = z.strictObject({
   kind: z.literal("message-received"),
   message: z.string(),
 });
-const zEventDescriptorMicroBit = z.strictObject({
-  kind: z.literal("microbit"),
-  event: z.string(),
-})
+const zEventDescriptorMicroBitButton = z.strictObject({
+  kind: z.literal("microbit:button"),
+  button: z.string(),
+});
+const zEventDescriptorMicroBitGesture = z.strictObject({
+  kind: z.literal("microbit:gesture"),
+  gesture: z.string(),
+});
+const zEventDescriptorMicroBitPinHigh = z.strictObject({
+  kind: z.literal("microbit:pin_high"),
+  pin: z.int().check(z.minimum(0)),
+});
+const zEventDescriptorMicroBitPinLow = z.strictObject({
+  kind: z.literal("microbit:pin_low"),
+  pin: z.int().check(z.minimum(0)),
+});
+const zEventDescriptorMicroBitSound = z.strictObject({
+  kind: z.literal("microbit:sound"),
+  level: z.string(),
+});
 
 export const zEventDescriptor = z.discriminatedUnion("kind", [
   zEventDescriptorGreenFlag,
@@ -31,18 +47,26 @@ export const zEventDescriptor = z.discriminatedUnion("kind", [
   zEventDescriptorStartAsClone,
   zEventDescriptorKeyPressed,
   zEventDescriptorMessageReceived,
-  zEventDescriptorMicroBit,
+  zEventDescriptorMicroBitButton,
+  zEventDescriptorMicroBitGesture,
+  zEventDescriptorMicroBitPinHigh,
+  zEventDescriptorMicroBitPinLow,
+  zEventDescriptorMicroBitSound,
 ]);
 export type EventDescriptor = z.infer<typeof zEventDescriptor>;
 
 export type EventDescriptorKind = EventDescriptor["kind"];
+export type EventDescriptorKindWithArgs = Extract<
+  EventDescriptorKind,
+  "key-pressed" | "message-received" | `microbit:${string}`
+>;
 
 export class EventDescriptorKindOps {
   /** Return the number of "arguments" the given `kind` of
    * event-descriptor needs.  This is always either `0` or `1`. */
   static hasArgument(
     kind: EventDescriptorKind
-  ): kind is "key-pressed" | "message-received" {
+  ): kind is EventDescriptorKindWithArgs {
     switch (kind) {
       case "green-flag":
       case "clicked":
@@ -50,9 +74,32 @@ export class EventDescriptorKindOps {
         return false;
       case "key-pressed":
       case "message-received":
+      case "microbit:button":
+      case "microbit:gesture":
+      case "microbit:pin_high":
+      case "microbit:pin_low":
+      case "microbit:sound":
         return true;
       default:
         return assertNever(kind);
+    }
+  }
+
+  /**
+   * Return an additional class name for the kind of event, to distinguish
+   * events coming from other sources (e.g. micro:bit)
+   */
+  static className(kind: EventDescriptorKind): string | undefined {
+    switch (kind) {
+      case "microbit:button":
+      case "microbit:gesture":
+      case "microbit:pin_high":
+      case "microbit:pin_low":
+      case "microbit:sound":
+        return "kind-microbit";
+
+      default:
+        return undefined;
     }
   }
 }
@@ -77,6 +124,16 @@ export class EventDescriptorOps {
       case "message-received":
         // TODO: What if event.message has a " character?
         return `@pytch.when_I_receive("${event.message}")`;
+      case "microbit:button":
+        return `@microbit.when_button_pressed("${event.button}")`;
+      case "microbit:gesture":
+        return `@microbit.when_gesture_detected("${event.gesture}")`;
+      case "microbit:pin_high":
+        return `@microbit.when_pin_is_high(${event.pin})`;
+      case "microbit:pin_low":
+        return `@microbit.when_pin_is_low(${event.pin})`;
+      case "microbit:sound":
+        return `@microbit.when_sound_level_changes("${event.level}")`;
       default:
         return assertNever(event);
     }
@@ -97,6 +154,16 @@ export class EventDescriptorOps {
           return await hexSHA256(event.keyName);
         case "message-received":
           return await hexSHA256(event.message);
+        // TODO: These are all enums, so do we need a hash?
+        case "microbit:button":
+          return event.button;
+        case "microbit:gesture":
+          return event.gesture;
+        case "microbit:pin_high":
+        case "microbit:pin_low":
+          return event.pin;
+        case "microbit:sound":
+          return event.level;
         default:
           return assertNever(event);
       }
