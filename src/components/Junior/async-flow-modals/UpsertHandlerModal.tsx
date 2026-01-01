@@ -29,6 +29,7 @@ import {
 } from "../../../model/junior/grouped-focus";
 import { FocusGroupContainer } from "../../FocusGroupContainer";
 import { keyInLayoutLocator } from "../../../model/junior/keyboard-layout";
+import { useStoreState } from "../../../store";
 
 // TODO: Is this unduly restrictive?  I think we should end up with a
 // valid Python string literal if we forbid the backslash character, the
@@ -39,12 +40,14 @@ const InvalidMessageCharactersRegExp = new RegExp("[^ _a-zA-Z0-9-]", "g");
 
 type EventKindOptionProps = React.PropsWithChildren<{
   chosenKind: EventDescriptorKind;
+  className?: string | undefined;
   kind: EventDescriptorKind;
   ariaLabel: string;
   onDoubleClick: () => void;
 }>;
 const EventKindOption: React.FC<EventKindOptionProps> = ({
   chosenKind,
+  className,
   kind,
   ariaLabel,
   onDoubleClick,
@@ -58,7 +61,7 @@ const EventKindOption: React.FC<EventKindOptionProps> = ({
   const chosen = chosenKind === kind;
   const classes = classNames("EventKindOption", kFocusGroupItemClassName, {
     chosen,
-  });
+  }, className);
 
   const onClick: MouseEventHandler<HTMLElement> = (ev) => {
     setChosenKind(kind);
@@ -120,15 +123,25 @@ export const UpsertHandlerModal = () => {
   const { t: tCommon } = useTranslation("common");
   const focusContext = useFocusContext("per-method");
   const prevModeRef = useRef<HandlerUpsertionMode | null>(null);
+  const activeDevice = useStoreState((state) => state.devices.active);
 
   const { fsmState, isSubmittable } = useJrEditState(
     (s) => s.upsertHatBlockFlow
   );
   const [showEmptyMessageError, setShowEmptyMessageError] = useState(false);
 
-  const { setMode, setKeyIfChosen, setMessageIfChosen } = useJrEditActions(
+  const {
+    setMode,
+    setKeyIfChosen,
+    setMessageIfChosen,
+    setMicroBitButtonIfChosen,
+    setMicroBitGestureIfChosen,
+    setMicroBitPinIfChosen,
+    setMicroBitSoundIfChosen,
+  } = useJrEditActions(
     (a) => a.upsertHatBlockFlow
   );
+
   const setChosenKind = useJrEditActions(
     (a) => a.upsertHatBlockFlow.setChosenKind
   );
@@ -136,8 +149,18 @@ export const UpsertHandlerModal = () => {
   const ulRef = React.useRef<HTMLUListElement>(null);
 
   return asyncFlowModal(fsmState, (activeFsmState) => {
-    const { mode, chosenKind, keyIfChosen, messageIfChosen, actorKind } =
-      activeFsmState.runState;
+    const {
+      mode,
+      chosenKind,
+      keyIfChosen,
+      messageIfChosen,
+      microBitButtonIfChosen,
+      microBitGestureIfChosen,
+      microBitPinIfChosen,
+      microBitSoundIfChosen,
+      actorKind,
+    } = activeFsmState.runState;
+
     const settle = settleFunctions(isSubmittable, activeFsmState);
 
     const maybeAttemptUpsert = () => {
@@ -188,6 +211,23 @@ export const UpsertHandlerModal = () => {
       );
     }
 
+    const handleMicroBitButtonChange = (evt: ChangeEvent<HTMLSelectElement>) => {
+      setMicroBitButtonIfChosen(evt.target.value);
+    };
+
+    const handleMicroBitGestureChange = (evt: ChangeEvent<HTMLSelectElement>) => {
+      setMicroBitGestureIfChosen(evt.target.value);
+    };
+
+    const handleMicroBitPinChange = (evt: ChangeEvent<HTMLSelectElement>) => {
+      setMicroBitPinIfChosen(evt.target.value);
+    };
+
+    const handleMicroBitSoundChange = (evt: ChangeEvent<HTMLSelectElement>) => {
+      setMicroBitSoundIfChosen(evt.target.value);
+    };
+
+
     const messageInputClasses = classNames({
       isEmpty: messageIfChosen === "",
       showEmptyMessageError,
@@ -212,6 +252,141 @@ export const UpsertHandlerModal = () => {
         </div>
       </EventKindOption>
     );
+
+    const microBitHatBlockOptions = <>
+      <EventKindOption
+        ariaLabel={t("hat-block-label.microbit.button", {
+          button: microBitButtonIfChosen,
+        })}
+        {...ekoProps}
+        kind="microbit:button"
+        className="kind-microbit"
+      >
+        <div className="content">
+          <Trans
+            i18nKey="hat-block-content.microbit.button"
+            ns="ide"
+            components={{
+              button: <Form.Select
+                onChange={handleMicroBitButtonChange}
+                value={microBitButtonIfChosen}
+              >
+                <option value="a">a</option>
+                <option value="b">b</option>
+                <option value="logo">logo</option>
+              </Form.Select>,
+            }}
+          />
+        </div>
+      </EventKindOption>
+      <EventKindOption
+        ariaLabel={t("hat-block-label.microbit.gesture", {
+          gesture: microBitGestureIfChosen,
+        })}
+        {...ekoProps}
+        kind="microbit:gesture"
+        className="kind-microbit"
+      >
+        <div className="content">
+          <Trans
+            i18nKey="hat-block-content.microbit.gesture"
+            ns="ide"
+            components={{
+              gesture: <Form.Select
+                onChange={handleMicroBitGestureChange}
+                value={microBitGestureIfChosen}
+              >
+                <option value="up">up</option>
+                <option value="down">down</option>
+                <option value="left">left</option>
+                <option value="right">right</option>
+                <option value="face up">face up</option>
+                <option value="face down">face down</option>
+                <option value="shake">shake</option>
+                <option value="freefall">freefall</option>
+                <option value="3g">3g</option>
+                <option value="6g">6g</option>
+                <option value="8g">8g</option>
+              </Form.Select>,
+            }}
+          />
+        </div>
+      </EventKindOption>
+      <EventKindOption
+        ariaLabel={t("hat-block-label.microbit.pin_high", {
+          pin: microBitPinIfChosen,
+        })}
+        {...ekoProps}
+        kind="microbit:pin_high"
+        className="kind-microbit"
+      >
+        <div className="content">
+          <Trans
+            i18nKey="hat-block-content.microbit.pin_high"
+            ns="ide"
+            components={{
+              pin: <Form.Select
+                value={microBitPinIfChosen}
+                onChange={handleMicroBitPinChange}
+              >
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </Form.Select>,
+            }}
+          />
+        </div>
+      </EventKindOption>
+      <EventKindOption
+        ariaLabel={t("hat-block-label.microbit.pin_low", {
+          pin: microBitPinIfChosen,
+        })}
+        {...ekoProps}
+        kind="microbit:pin_low"
+        className="kind-microbit"
+      >
+        <div className="content">
+          <Trans
+            i18nKey="hat-block-content.microbit.pin_low"
+            ns="ide"
+            components={{
+              pin: <Form.Select
+                value={microBitPinIfChosen}
+                onChange={handleMicroBitPinChange}
+              >
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </Form.Select>,
+            }}
+          />
+        </div>
+      </EventKindOption>
+      <EventKindOption
+        ariaLabel={t("hat-block-label.microbit.sound", {
+          level: microBitSoundIfChosen,
+        })}
+        {...ekoProps}
+        kind="microbit:sound"
+        className="kind-microbit"
+      >
+        <div className="content">
+          <Trans
+            i18nKey="hat-block-content.microbit.sound"
+            ns="ide"
+            components={{
+              level: <Form.Select
+                value={microBitSoundIfChosen}
+                onChange={handleMicroBitSoundChange}
+              >
+                <option value="loud">loud</option>
+                <option value="quiet">quiet</option>
+              </Form.Select>,
+            }}
+          />
+        </div>
+      </EventKindOption>
+    </>;
 
     const keyPressedOptionDivRefCb = (elt: HTMLDivElement | null) => {
       if (prevModeRef.current === "choosing-key" && elt != null) {
@@ -341,6 +516,7 @@ export const UpsertHandlerModal = () => {
                 <li className={emptyMessageHintClasses}>
                   {t("upsert-handler-modal.empty-message-hint")}
                 </li>
+                { activeDevice !== null && microBitHatBlockOptions }
               </ul>
             </FocusGroupContainer>
           </Form>

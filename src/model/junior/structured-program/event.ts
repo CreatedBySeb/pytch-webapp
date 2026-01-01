@@ -30,11 +30,11 @@ const zEventDescriptorMicroBitGesture = z.strictObject({
 });
 const zEventDescriptorMicroBitPinHigh = z.strictObject({
   kind: z.literal("microbit:pin_high"),
-  pin: z.int().check(z.minimum(0)),
+  pin: z.string(),
 });
 const zEventDescriptorMicroBitPinLow = z.strictObject({
   kind: z.literal("microbit:pin_low"),
-  pin: z.int().check(z.minimum(0)),
+  pin: z.string(),
 });
 const zEventDescriptorMicroBitSound = z.strictObject({
   kind: z.literal("microbit:sound"),

@@ -50,7 +50,7 @@
   "hat-block-label.microbit.gesture": "when “{{gesture}}” gesture is detected",
   "hat-block-label.microbit.pin_high": "when pin “{{pin}}” is high",
   "hat-block-label.microbit.pin_low": "when pin “{{pin}}” is low",
-  "hat-block-label.microbit.sound": "when sound level becomes “{{message}}”",
+  "hat-block-label.microbit.sound": "when sound level becomes “{{level}}”",
   "hat-block-label.start-as-clone": "when I start as a clone",
   "help-sidebar.show-less": "show less...",
   "help-sidebar.show-more": "show more...",
