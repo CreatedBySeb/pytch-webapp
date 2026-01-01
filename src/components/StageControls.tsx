@@ -11,6 +11,7 @@ import { Link } from "./LinkWithinApp";
 import { useNavigate } from "react-router-dom";
 import { useRunFlow } from "../model";
 import { uniqueUserInputFragment } from "../model/compound-text-input";
+import { deviceManager } from "../skulpt-connection/device-manager";
 import { useResolveStringSpec } from "./hooks/resolve-string-spec";
 import { SectionWithHiddenH2 } from "./SectionWithHiddenH2";
 import { MaybeSeizeFocus } from "./MaybeSeizeFocus";
@@ -71,6 +72,13 @@ const GreenFlag = () => {
 export const RedStop = () => {
   const redStop = () => {
     Sk.pytch.current_live_project.on_red_stop_clicked();
+
+    deviceManager.getActive()?.reset()
+      .catch((e) => {
+        console.error("Failed to reset micro:bit on red stop");
+        throw e;
+      });
+
     focusStage();
   };
   return (
