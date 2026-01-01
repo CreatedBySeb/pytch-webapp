@@ -492,7 +492,7 @@
   "ide.hat-block-label.microbit.gesture": "when “{{gesture}}” gesture is detected",
   "ide.hat-block-label.microbit.pin_high": "when pin “{{pin}}” is high",
   "ide.hat-block-label.microbit.pin_low": "when pin “{{pin}}” is low",
-  "ide.hat-block-label.microbit.sound": "when sound level becomes “{{message}}”",
+  "ide.hat-block-label.microbit.sound": "when sound level becomes “{{level}}”",
   "ide.hat-block-label.start-as-clone": "when I start as a clone",
   "ide.help-sidebar.show-less": "show less...",
   "ide.help-sidebar.show-more": "show more...",
