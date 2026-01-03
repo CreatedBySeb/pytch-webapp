@@ -244,3 +244,58 @@ export function projectRenamedDescription(
 ): NotableChangeSummarySpec {
   return { header: kEmptySpec, bodyParts: [kEmptySpec] };
 }
+
+////////////////////////////////////////////////////////////////////////
+
+export type DeviceActivated = {
+  kind: "device-activated";
+  deviceType: string | null;
+};
+
+export function deviceActivatedDescription(
+  change: DeviceActivated,
+): NotableChangeSummarySpec {
+  const subKey = change.deviceType ? "connected" : "disconnected";
+  const spec = mkI18nSpec(subKey, { deviceType: change.deviceType });
+  return { header: spec, bodyParts: [spec] };
+}
+
+////////////////////////////////////////////////////////////////////////
+
+export type DeviceFlashFinished = {
+  kind: "device-flash-finished";
+  deviceType: string;
+  error?: "microbit-hex" | "microbit-transfer" | "microbit-version";
+};
+
+export function deviceFlashFinishedDescription(
+  change: DeviceFlashFinished,
+): NotableChangeSummarySpec {
+  const subKey = change.error ? "failure" : "success";
+  const spec = mkI18nSpec(subKey, { deviceType: change.deviceType });
+
+  if (change.error) {
+    const bodySpec = mkI18nSpec(
+      `${subKey}.${change.error}`,
+      { deviceType: change.deviceType },
+    );
+
+    return { header: spec, bodyParts: [bodySpec] };
+  }
+
+  return { header: spec, bodyParts: [spec] };
+}
+
+////////////////////////////////////////////////////////////////////////
+
+export type DeviceFlashStarted = {
+  kind: "device-flash-started";
+  deviceType: string;
+};
+
+export function deviceFlashStartedDescription(
+  change: DeviceFlashStarted,
+): NotableChangeSummarySpec {
+  const spec = mkI18nSpec(null, { deviceType: change.deviceType });
+  return { header: spec, bodyParts: [spec] };
+}
