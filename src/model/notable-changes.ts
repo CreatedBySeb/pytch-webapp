@@ -20,6 +20,12 @@ import {
   projectsDeletedDescription,
   FullScreenStatusChanged,
   fullScreenStatusChangedDescription,
+  DeviceActivated,
+  deviceActivatedDescription,
+  DeviceFlashFinished,
+  deviceFlashFinishedDescription,
+  DeviceFlashStarted,
+  deviceFlashStartedDescription,
 } from "./junior/change-events";
 import { I18nStringSpec } from "./i18n/core-types";
 import { i18nTranslationOptions } from "./i18n/utils";
@@ -33,7 +39,10 @@ export type NotableChange =
   | ZipfilesUploaded
   | ProjectRenamed
   | ProjectsDeleted
-  | ProjectDownloadActionCompleted;
+  | ProjectDownloadActionCompleted
+  | DeviceActivated
+  | DeviceFlashFinished
+  | DeviceFlashStarted;
 
 export type NotableChangeKind = NotableChange["kind"];
 
@@ -104,6 +113,12 @@ export function notableChangeDescription(
         return projectsDeletedDescription(change);
       case "project-renamed":
         return projectRenamedDescription(change);
+      case "device-activated":
+        return deviceActivatedDescription(change);
+      case "device-flash-finished":
+        return deviceFlashFinishedDescription(change);
+      case "device-flash-started":
+        return deviceFlashStartedDescription(change);
       default:
         return assertNever(change);
     }
