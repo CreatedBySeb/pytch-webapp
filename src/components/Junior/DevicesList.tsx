@@ -5,15 +5,20 @@ import Button from "react-bootstrap/Button";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { Trans, useTranslation } from "react-i18next";
-import { deviceManager, MicroBitDevice, MicroBitStatus } from "../../skulpt-connection/device-manager";
-import { useHasImport } from "../hooks/code-text";
-import { useStoreActions, useStoreState } from "../../store";
-import { AddSomethingSingleButton } from "./AddSomethingButton";
+import {
+  deviceManager, MicroBitDevice, MicroBitStatus
+} from "../../skulpt-connection/device-manager";
 import { IModuleImport } from "../../model/project";
+import { useStoreActions, useStoreState } from "../../store";
+import { useHasImport } from "../hooks/code-text";
+import { AddSomethingSingleButton } from "./AddSomethingButton";
 
 const useIdeTranslation = () => useTranslation("ide");
 
-const MICROBIT_IMPORT: IModuleImport = { as: "microbit", module: "pytch.microbit" };
+const MICROBIT_IMPORT: IModuleImport = {
+  as: "microbit",
+  module: "pytch.microbit",
+};
 
 const DeviceAlert: React.FC = () => {
   const { t } = useIdeTranslation();
@@ -26,7 +31,9 @@ const DeviceAlert: React.FC = () => {
     return devices.find((d) => d.status === MicroBitStatus.ERRORED);
   }, [devices]);
 
-  const addImport = useStoreActions((actions) => actions.activeProject.addModuleImport);
+  const addImport = useStoreActions((actions) => {
+    return actions.activeProject.addModuleImport;
+  });
 
   if (deviceWithError) {
     const identifier = <code>{deviceWithError.identifier}</code>;
@@ -141,6 +148,13 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
         </Spinner>
       ) : (
         <Badge bg={statusStyle}>{status}</Badge>
+      )
+    }
+    {
+      (device.updatable) && (
+        <Badge bg="warning">
+          {t("info.devices.statuses.needs-update")}
+        </Badge>
       )
     }
 
