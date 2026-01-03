@@ -72,6 +72,7 @@
   "info.devices.statuses.active": "Active",
   "info.devices.statuses.connecting": "Connecting",
   "info.devices.statuses.errored": "Error",
+  "info.devices.statuses.needs-update": "Needs Update",
   "info.devices.statuses.ready": "Ready",
   "info.devices.statuses.unsupported": "Unsupported",
   "info.devices.tab-title": "Devices",

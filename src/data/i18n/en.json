@@ -515,6 +515,7 @@
   "ide.info.devices.statuses.active": "Active",
   "ide.info.devices.statuses.connecting": "Connecting",
   "ide.info.devices.statuses.errored": "Error",
+  "ide.info.devices.statuses.needs-update": "Needs Update",
   "ide.info.devices.statuses.ready": "Ready",
   "ide.info.devices.statuses.unsupported": "Unsupported",
   "ide.info.devices.tab-title": "Devices",
