@@ -503,6 +503,7 @@
   "ide.info.devices.add-import": "Add import",
   "ide.info.devices.device-controls.aria-label": "Device controls",
   "ide.info.devices.device-controls.disconnect": "Disconnect",
+  "ide.info.devices.device-controls.flash": "Flash",
   "ide.info.devices.device-controls.forget": "Forget",
   "ide.info.devices.device-controls.make-active": "Make Active",
   "ide.info.devices.hints.device-error": "A micro:bit device (<identifier />), appears to be having a problem, try disconnecting it from your computer and re-connecting it.",

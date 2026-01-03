@@ -83,10 +83,12 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
   const activeDevice = useStoreState((state) => state.devices.active);
   const active = device.serialNumber === activeDevice;
   const disabled = active || device.status !== MicroBitStatus.READY;
+  const flashing = device.status === MicroBitStatus.FLASHING;
 
   const setActive = () => deviceManager.setActive(device.serialNumber);
   const disconnect = () => deviceManager.disconnect(device.serialNumber);
   const forget = () => deviceManager.disconnect(device.serialNumber, true);
+  const flash = () => device.flash();
 
   let connecting = false;
   let status: string;
@@ -106,6 +108,12 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
       case MicroBitStatus.CONNECTED:
         connecting = true;
         status = t("info.devices.statuses.connecting");
+        statusStyle = "secondary";
+        break;
+
+      case MicroBitStatus.FLASHING:
+        connecting = true;
+        status = "Flashing";
         statusStyle = "secondary";
         break;
 
@@ -133,6 +141,9 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
     <ButtonGroup aria-label={t("info.devices.device-controls.aria-label")}>
       <Button variant="outline-primary" disabled={disabled} onClick={setActive}>
         {t("info.devices.device-controls.make-active")}
+      </Button>
+      <Button variant="outline-warning" disabled={flashing} onClick={flash}>
+        {t("info.devices.device-controls.flash")}
       </Button>
       <Button variant="outline-danger" onClick={disconnect}>
         {t("info.devices.device-controls.disconnect")}
