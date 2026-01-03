@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import Alert from "react-bootstrap/Alert";
 import Badge from "react-bootstrap/Badge";
 import Button from "react-bootstrap/Button";
@@ -13,9 +13,70 @@ import { IModuleImport } from "../../model/project";
 
 const useIdeTranslation = () => useTranslation("ide");
 
-type DeviceItemProps = { device: MicroBitDevice };
-
 const MICROBIT_IMPORT: IModuleImport = { as: "microbit", module: "pytch.microbit" };
+
+const DeviceAlert: React.FC = () => {
+  const { t } = useIdeTranslation();
+
+  const activeDevice = useStoreState((state) => state.devices.active);
+  const devices = useStoreState((state) => state.devices.devices);
+  const hasImport = useHasImport("pytch.microbit");
+
+  const deviceWithError = useMemo(() => {
+    return devices.find((d) => d.status === MicroBitStatus.ERRORED);
+  }, [devices]);
+
+  const addImport = useStoreActions((actions) => actions.activeProject.addModuleImport);
+
+  if (deviceWithError) {
+    const identifier = <code>{deviceWithError.identifier}</code>;
+
+    return <Alert variant="danger">
+      <span>
+        <Trans
+          i18nKey="info.devices.hints.device-error"
+          ns="ide"
+          components={{ identifier }}
+        />
+      </span>
+    </Alert>;
+  }
+
+  const microbitModule = <code>pytch.microbit</code>;
+
+  if (!activeDevice && hasImport) {
+    return <Alert variant="warning">
+      <span>
+        <Trans
+          i18nKey="info.devices.hints.no-device"
+          ns="ide"
+          components={{ microbitModule }}
+        />
+      </span>
+    </Alert>;
+  } else if (activeDevice && !hasImport) {
+    return <Alert variant="warning">
+      <span>
+        <Trans
+          i18nKey="info.devices.hints.no-import"
+          ns="ide"
+          components={{ microbitModule }}
+        />
+      </span>
+      <Button variant="outline-primary" onClick={() => addImport(MICROBIT_IMPORT)}>
+        {t("info.devices.add-import")}
+      </Button>
+    </Alert>;
+  } else if (!activeDevice) {
+    return <Alert variant="secondary">
+      <span>
+        {t("info.devices.hints.no-device-or-import")}
+      </span>
+    </Alert>;
+  }
+};
+
+type DeviceItemProps = { device: MicroBitDevice };
 
 const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
   const { t } = useIdeTranslation();
@@ -57,7 +118,7 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
 
   return <li>
     micro:bit
-    <span>(<code>{device.serialNumber.slice(-8)}</code>)</span>
+    <span>(<code>{device.identifier}</code>)</span>
     <Badge bg="secondary">V{device.revision.join(".")}</Badge>
     {
       (connecting) ? (
@@ -86,49 +147,11 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
 export const DevicesList = () => {
   const { t } = useIdeTranslation();
 
-  const activeDevice = useStoreState((state) => state.devices.active);
   const devices = useStoreState((state) => state.devices.devices);
-  const hasImport = useHasImport("pytch.microbit");
-
-  const addImport = useStoreActions((actions) => actions.activeProject.addModuleImport);
   const pair = () => deviceManager.pairDevice();
 
-
-  const microbitModule = <code>pytch.microbit</code>;
-
   return <>
-    { activeDevice && !hasImport && (
-      <Alert variant="warning">
-        <span>
-          <Trans
-            i18nKey="info.devices.hints.no-import"
-            ns="ide"
-            components={{ microbitModule }}
-          />
-        </span>
-        <Button variant="outline-primary" onClick={() => addImport(MICROBIT_IMPORT)}>
-          {t("info.devices.add-import")}
-        </Button>
-      </Alert>
-    ) }
-    { hasImport && !activeDevice && (
-      <Alert variant="warning">
-        <span>
-          <Trans
-            i18nKey="info.devices.hints.no-device"
-            ns="ide"
-            components={{ microbitModule }}
-          />
-        </span>
-      </Alert>
-    ) }
-    { !hasImport && !activeDevice && (
-      <Alert variant="secondary">
-        <span>
-          {t("info.devices.hints.no-device-or-import")}
-        </span>
-      </Alert>
-    ) }
+    <DeviceAlert />
     <ul>
       {
         devices.map((d) => <DeviceItem key={d.serialNumber} device={d} />)
