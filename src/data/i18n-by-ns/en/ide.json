@@ -61,6 +61,7 @@
   "info.devices.add-import": "Add import",
   "info.devices.device-controls.aria-label": "Device controls",
   "info.devices.device-controls.disconnect": "Disconnect",
+  "info.devices.device-controls.flash": "Flash",
   "info.devices.device-controls.forget": "Forget",
   "info.devices.device-controls.make-active": "Make Active",
   "info.devices.hints.device-error": "A micro:bit device (<identifier />), appears to be having a problem, try disconnecting it from your computer and re-connecting it.",
