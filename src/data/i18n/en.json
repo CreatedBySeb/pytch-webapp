@@ -516,6 +516,7 @@
   "ide.info.devices.statuses.connecting": "Connecting",
   "ide.info.devices.statuses.errored": "Error",
   "ide.info.devices.statuses.ready": "Ready",
+  "ide.info.devices.statuses.unsupported": "Unsupported",
   "ide.info.devices.tab-title": "Devices",
   "ide.info.devices.unsupported": "Unfortunately, devices are not supported in your browser. See INSERT_LINK for more information.",
   "ide.info.errors.placeholder": "Any errors your project encounters will appear here.",

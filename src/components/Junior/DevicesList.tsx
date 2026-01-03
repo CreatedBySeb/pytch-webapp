@@ -84,6 +84,7 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
   const active = device.serialNumber === activeDevice;
   const disabled = active || device.status !== MicroBitStatus.READY;
   const flashing = device.status === MicroBitStatus.FLASHING;
+  const unsupported = device.status === MicroBitStatus.UNSUPPORTED;
 
   const setActive = () => deviceManager.setActive(device.serialNumber);
   const disconnect = () => deviceManager.disconnect(device.serialNumber);
@@ -99,6 +100,11 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
     statusStyle = "primary";
   } else {
     switch (device.status) {
+      case MicroBitStatus.UNSUPPORTED:
+        status = t("info.devices.statuses.unsupported");
+        statusStyle = "secondary";
+        break;
+
       case MicroBitStatus.ERRORED:
         status = t("info.devices.statuses.errored");
         statusStyle = "danger";
@@ -139,15 +145,19 @@ const DeviceItem: React.FC<DeviceItemProps> = ({ device }) => {
     }
 
     <ButtonGroup aria-label={t("info.devices.device-controls.aria-label")}>
-      <Button variant="outline-primary" disabled={disabled} onClick={setActive}>
-        {t("info.devices.device-controls.make-active")}
-      </Button>
-      <Button variant="outline-warning" disabled={flashing} onClick={flash}>
-        {t("info.devices.device-controls.flash")}
-      </Button>
-      <Button variant="outline-danger" onClick={disconnect}>
-        {t("info.devices.device-controls.disconnect")}
-      </Button>
+      { !unsupported &&
+        <>
+          <Button variant="outline-primary" disabled={disabled} onClick={setActive}>
+            {t("info.devices.device-controls.make-active")}
+          </Button>
+          <Button variant="outline-warning" disabled={flashing} onClick={flash}>
+            {t("info.devices.device-controls.flash")}
+          </Button>
+          <Button variant="outline-danger" onClick={disconnect}>
+            {t("info.devices.device-controls.disconnect")}
+          </Button>
+        </>
+      }
       <Button variant="outline-danger" onClick={forget}>
         {t("info.devices.device-controls.forget")}
       </Button>
