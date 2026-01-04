@@ -111,6 +111,12 @@ export const CreateProjectModal = () => {
                   label={t("create.example-code.yes")}
                   setActive={setWhetherExample}
                 />
+                <WhetherExampleOption
+                  thisOption="with-microbit"
+                  activeOption={whetherExample}
+                  label="With micro:bit code"
+                  setActive={setWhetherExample}
+                />
               </div>
             </Form.Group>
             {editingModeContent}
