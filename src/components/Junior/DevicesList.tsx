@@ -5,27 +5,23 @@ import Button from "react-bootstrap/Button";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { Trans, useTranslation } from "react-i18next";
+import { MICROBIT_IMPORT } from "../../model/devices";
 import {
   deviceManager, MicroBitDevice, MicroBitStatus
 } from "../../skulpt-connection/device-manager";
-import { IModuleImport } from "../../model/project";
 import { useStoreActions, useStoreState } from "../../store";
-import { useHasImport } from "../hooks/code-text";
+import { useMissingDevice, useMissingMicroBitImport } from "../hooks/devices";
 import { AddSomethingSingleButton } from "./AddSomethingButton";
 
 const useIdeTranslation = () => useTranslation("ide");
-
-const MICROBIT_IMPORT: IModuleImport = {
-  as: "microbit",
-  module: "pytch.microbit",
-};
 
 const DeviceAlert: React.FC = () => {
   const { t } = useIdeTranslation();
 
   const activeDevice = useStoreState((state) => state.devices.active);
   const devices = useStoreState((state) => state.devices.devices);
-  const hasImport = useHasImport("pytch.microbit");
+  const missingDevice = useMissingDevice();
+  const missingImport = useMissingMicroBitImport();
 
   const deviceWithError = useMemo(() => {
     return devices.find((d) => d.status === MicroBitStatus.ERRORED);
@@ -51,7 +47,7 @@ const DeviceAlert: React.FC = () => {
 
   const microbitModule = <code>pytch.microbit</code>;
 
-  if (!activeDevice && hasImport) {
+  if (missingDevice) {
     return <Alert variant="warning">
       <span>
         <Trans
@@ -61,7 +57,10 @@ const DeviceAlert: React.FC = () => {
         />
       </span>
     </Alert>;
-  } else if (activeDevice && !hasImport) {
+  } else if (missingImport) {
+    // We have an explicit check for hasImport === false since a per-method
+    // program would have a value of 'undefined', and we only want this alert
+    // for flat programs
     return <Alert variant="warning">
       <span>
         <Trans
