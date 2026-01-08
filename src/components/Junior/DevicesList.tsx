@@ -27,9 +27,16 @@ const DeviceAlert: React.FC = () => {
     return devices.find((d) => d.status === MicroBitStatus.ERRORED);
   }, [devices]);
 
+  const onlyUnsupported = useMemo(() => {
+    if (activeDevice || !devices.length) return false;
+    return devices.every((d) => d.status === MicroBitStatus.UNSUPPORTED);
+  }, [activeDevice, devices]);
+
   const addImport = useStoreActions((actions) => {
     return actions.activeProject.addModuleImport;
   });
+
+  const microbitModule = <code>pytch.microbit</code>;
 
   if (deviceWithError) {
     const identifier = <code>{deviceWithError.identifier}</code>;
@@ -43,11 +50,11 @@ const DeviceAlert: React.FC = () => {
         />
       </span>
     </Alert>;
-  }
-
-  const microbitModule = <code>pytch.microbit</code>;
-
-  if (missingDevice) {
+  } else if (onlyUnsupported) {
+    return <Alert variant="warning">
+      {t("info.devices.hints.unsupported")}
+    </Alert>
+  } else if (missingDevice) {
     return <Alert variant="warning">
       <span>
         <Trans
@@ -58,9 +65,6 @@ const DeviceAlert: React.FC = () => {
       </span>
     </Alert>;
   } else if (missingImport) {
-    // We have an explicit check for hasImport === false since a per-method
-    // program would have a value of 'undefined', and we only want this alert
-    // for flat programs
     return <Alert variant="warning">
       <span>
         <Trans
