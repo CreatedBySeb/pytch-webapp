@@ -7,7 +7,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { Trans, useTranslation } from "react-i18next";
 import { MICROBIT_IMPORT } from "../../model/devices";
 import {
-  deviceManager, MicroBitDevice, MicroBitStatus
+  deviceManager, MicroBitDevice, MicroBitErrorReason, MicroBitStatus
 } from "../../skulpt-connection/device-manager";
 import { useStoreActions, useStoreState } from "../../store";
 import { useMissingDevice, useMissingMicroBitImport } from "../hooks/devices";
@@ -41,10 +41,30 @@ const DeviceAlert: React.FC = () => {
   if (deviceWithError) {
     const identifier = <code>{deviceWithError.identifier}</code>;
 
+    let errorKey: "busy" | "dap_corrupt" | "no_response" | "unknown";
+
+    switch (deviceWithError.errorReason) {
+      case MicroBitErrorReason.BUSY:
+        errorKey = "busy";
+        break;
+
+      case MicroBitErrorReason.DAP_STATE:
+        errorKey = "dap_corrupt";
+        break;
+
+      case MicroBitErrorReason.NO_RESPONSE:
+        errorKey = "no_response";
+        break;
+
+      default:
+        errorKey = "unknown";
+        break;
+    }
+
     return <Alert variant="danger">
       <span>
         <Trans
-          i18nKey="info.devices.hints.device-error"
+          i18nKey={`info.devices.errors.${errorKey}`}
           ns="ide"
           components={{ identifier }}
         />
