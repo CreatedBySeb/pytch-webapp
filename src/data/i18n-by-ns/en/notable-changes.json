@@ -58,7 +58,6 @@
   "device-flash-finished.failure.header": "Failed to flash {{deviceType}}",
   "device-flash-finished.failure.microbit-hex.body": "Failed to retrieve HEX file for micro:bit",
   "device-flash-finished.failure.microbit-transfer.body": "Failed to transfer HEX file to the micro:bit",
-  "device-flash-finished.failure.microbit-version.body": "Only V2 micro:bits can be flashed directly",
   "device-flash-finished.success.body": "{{deviceType}} was updated successfully",
   "device-flash-finished.success.header": "Flashed {{deviceType}}",
   "device-flash-started.body": "Started updating {{deviceType}}",
