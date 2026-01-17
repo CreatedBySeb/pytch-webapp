@@ -265,7 +265,7 @@ export function deviceActivatedDescription(
 export type DeviceFlashFinished = {
   kind: "device-flash-finished";
   deviceType: string;
-  error?: "microbit-hex" | "microbit-transfer" | "microbit-version";
+  error?: "microbit-hex" | "microbit-transfer";
 };
 
 export function deviceFlashFinishedDescription(
