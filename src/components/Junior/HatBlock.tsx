@@ -2,6 +2,7 @@ import React from "react";
 
 import Dropdown from "react-bootstrap/Dropdown";
 
+import microBitIcon from "../../images/microbit.svg";
 import { useStoreActions } from "../../store";
 
 import {
@@ -146,6 +147,14 @@ const HatContentNub: React.FC<HatBlockContentProps> = ({
  * */
 const HatBlockContent: React.FC<HatBlockContentProps> = (props) => (
   <span className="content">
+    { props.event.kind.startsWith("microbit:") && (
+      <img
+        className="kind-icon"
+        alt="micro:bit"
+        src={microBitIcon}
+        title="micro:bit"
+      />
+    ) }
     <HatContentNub {...props} />
   </span>
 );

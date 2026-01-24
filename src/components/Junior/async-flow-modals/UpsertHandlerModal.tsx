@@ -12,6 +12,7 @@ import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
+import microBitIcon from "../../../images/microbit.svg";
 import { EventDescriptorKind } from "../../../model/junior/structured-program";
 import { submitOnEnterKeyFun } from "../../../utils";
 import { KeyChoiceModal } from "./KeyChoiceModal";
@@ -254,6 +255,15 @@ export const UpsertHandlerModal = () => {
       </EventKindOption>
     );
 
+    const microBitImg = (
+      <img
+        className="kind-icon"
+        alt="micro:bit"
+        src={microBitIcon}
+        title="micro:bit"
+      />
+    );
+
     const microBitHatBlockOptions = <>
       <EventKindOption
         ariaLabel={t("hat-block-label.microbit.button", {
@@ -264,6 +274,7 @@ export const UpsertHandlerModal = () => {
         className="kind-microbit"
       >
         <div className="content">
+          {microBitImg}
           <Trans
             i18nKey="hat-block-content.microbit.button"
             ns="ide"
@@ -289,6 +300,7 @@ export const UpsertHandlerModal = () => {
         className="kind-microbit"
       >
         <div className="content">
+          {microBitImg}
           <Trans
             i18nKey="hat-block-content.microbit.gesture"
             ns="ide"
@@ -322,6 +334,7 @@ export const UpsertHandlerModal = () => {
         className="kind-microbit"
       >
         <div className="content">
+          {microBitImg}
           <Trans
             i18nKey="hat-block-content.microbit.pin_high"
             ns="ide"
@@ -347,6 +360,7 @@ export const UpsertHandlerModal = () => {
         className="kind-microbit"
       >
         <div className="content">
+          {microBitImg}
           <Trans
             i18nKey="hat-block-content.microbit.pin_low"
             ns="ide"
@@ -372,6 +386,7 @@ export const UpsertHandlerModal = () => {
         className="kind-microbit"
       >
         <div className="content">
+          {microBitImg}
           <Trans
             i18nKey="hat-block-content.microbit.sound"
             ns="ide"
