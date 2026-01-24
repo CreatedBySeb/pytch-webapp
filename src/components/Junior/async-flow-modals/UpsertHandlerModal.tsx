@@ -6,9 +6,12 @@ import React, {
   useState,
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import Alert from "react-bootstrap/Alert";
 import Modal from "react-bootstrap/Modal";
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
+import Tab from "react-bootstrap/Tab";
+import Tabs from "react-bootstrap/Tabs";
 import { EventDescriptorKind } from "../../../model/junior/structured-program";
 import { submitOnEnterKeyFun } from "../../../utils";
 import { KeyChoiceModal } from "./KeyChoiceModal";
@@ -145,8 +148,6 @@ export const UpsertHandlerModal = () => {
   const setChosenKind = useJrEditActions(
     (a) => a.upsertHatBlockFlow.setChosenKind
   );
-
-  const ulRef = React.useRef<HTMLUListElement>(null);
 
   return asyncFlowModal(fsmState, (activeFsmState) => {
     const {
@@ -451,74 +452,104 @@ export const UpsertHandlerModal = () => {
         </Modal.Header>
         <Modal.Body>
           <Form>
-            <FocusGroupContainer
-              className={kFocusGroupContainerClassName}
-              groupedFocusKey={`UpsertHandlerModal/${actorKind}`}
-              opts={{
-                onFocusFromKeyboard: setChosenFromFocused,
-                onFocusFromPendingRequest: setChosenFromFocused,
-              }}
-            >
-              <ul tabIndex={-1} onKeyDown={handleKeyDown} ref={ulRef}>
-                <EventKindOption
-                  ariaLabel={t("hat-block-label.green-flag")}
-                  {...ekoProps}
-                  kind="green-flag"
+            <Tabs>
+              <Tab eventKey="pytch" title={t("upsert-handler-modal.tabs.pytch")}>
+                <FocusGroupContainer
+                  className={kFocusGroupContainerClassName}
+                  groupedFocusKey={`UpsertHandlerModal/${actorKind}`}
+                  opts={{
+                    onFocusFromKeyboard: setChosenFromFocused,
+                    onFocusFromPendingRequest: setChosenFromFocused,
+                  }}
                 >
-                  <div className="content">
-                    <Trans i18nKey="hat-block-content.green-flag" ns="ide" />
-                  </div>
-                </EventKindOption>
-                <EventKindOption
-                  ariaLabel={t(`hat-block-label.clicked.${actorKind}`)}
-                  {...ekoProps}
-                  kind="clicked"
+                  <ul
+                    className="EventKindOptions"
+                    tabIndex={-1}
+                    onKeyDown={handleKeyDown}
+                  >
+                    <EventKindOption
+                      ariaLabel={t("hat-block-label.green-flag")}
+                      {...ekoProps}
+                      kind="green-flag"
+                    >
+                      <div className="content">
+                        <Trans i18nKey="hat-block-content.green-flag" ns="ide" />
+                      </div>
+                    </EventKindOption>
+                    <EventKindOption
+                      ariaLabel={t(`hat-block-label.clicked.${actorKind}`)}
+                      {...ekoProps}
+                      kind="clicked"
+                    >
+                      <div className="content">
+                        <Trans
+                          i18nKey={`hat-block-content.clicked.${actorKind}`}
+                          ns="ide"
+                        />
+                      </div>
+                    </EventKindOption>
+                    {mCloneHatBlockOption}
+                    <EventKindOption
+                      ariaLabel={t("hat-block-label.key-pressed", {
+                        replace: { key: keyIfChosen.displayName },
+                      })}
+                      {...ekoProps}
+                      kind="key-pressed"
+                    >
+                      <div className="content" ref={keyPressedOptionDivRefCb}>
+                        <Trans
+                          i18nKey="hat-block-content.key-pressed"
+                          ns="ide"
+                          components={{ key: keyChoiceComponent }}
+                        />
+                      </div>
+                    </EventKindOption>
+                    <EventKindOption
+                      ariaLabel={t("hat-block-label.message-received", {
+                        replace: { message: messageIfChosen },
+                      })}
+                      chosenKind={chosenKind}
+                      kind="message-received"
+                      onDoubleClick={maybeAttemptUpsert}
+                    >
+                      <div className="content">
+                        <Trans
+                          i18nKey="hat-block-content.message-received"
+                          ns="ide"
+                          components={{ msg: messageInputComponent }}
+                        />
+                      </div>
+                    </EventKindOption>
+                    <li className={emptyMessageHintClasses}>
+                      {t("upsert-handler-modal.empty-message-hint")}
+                    </li>
+                  </ul>
+                </FocusGroupContainer>
+              </Tab>
+              <Tab eventKey="microbit" title={t("upsert-handler-modal.tabs.microbit")}>
+                <FocusGroupContainer
+                  className={kFocusGroupContainerClassName}
+                  groupedFocusKey={`UpsertHandlerModal/${actorKind}/microbit`}
+                  opts={{
+                    onFocusFromKeyboard: setChosenFromFocused,
+                    onFocusFromPendingRequest: setChosenFromFocused,
+                  }}
                 >
-                  <div className="content">
-                    <Trans
-                      i18nKey={`hat-block-content.clicked.${actorKind}`}
-                      ns="ide"
-                    />
-                  </div>
-                </EventKindOption>
-                {mCloneHatBlockOption}
-                <EventKindOption
-                  ariaLabel={t("hat-block-label.key-pressed", {
-                    replace: { key: keyIfChosen.displayName },
-                  })}
-                  {...ekoProps}
-                  kind="key-pressed"
-                >
-                  <div className="content" ref={keyPressedOptionDivRefCb}>
-                    <Trans
-                      i18nKey="hat-block-content.key-pressed"
-                      ns="ide"
-                      components={{ key: keyChoiceComponent }}
-                    />
-                  </div>
-                </EventKindOption>
-                <EventKindOption
-                  ariaLabel={t("hat-block-label.message-received", {
-                    replace: { message: messageIfChosen },
-                  })}
-                  chosenKind={chosenKind}
-                  kind="message-received"
-                  onDoubleClick={maybeAttemptUpsert}
-                >
-                  <div className="content">
-                    <Trans
-                      i18nKey="hat-block-content.message-received"
-                      ns="ide"
-                      components={{ msg: messageInputComponent }}
-                    />
-                  </div>
-                </EventKindOption>
-                <li className={emptyMessageHintClasses}>
-                  {t("upsert-handler-modal.empty-message-hint")}
-                </li>
-                { activeDevice !== null && microBitHatBlockOptions }
-              </ul>
-            </FocusGroupContainer>
+                  <ul
+                    className="EventKindOptions"
+                    tabIndex={-1}
+                    onKeyDown={handleKeyDown}
+                  >
+                    { !activeDevice && (
+                      <Alert variant="warning">
+                        {t("upsert-handler-modal.no-microbit-hint")}
+                      </Alert>
+                    ) }
+                    { microBitHatBlockOptions }
+                  </ul>
+                </FocusGroupContainer>
+              </Tab>
+            </Tabs>
           </Form>
         </Modal.Body>
         <Modal.Footer>
