@@ -142,5 +142,8 @@
   "tooltip.green-flag": "Click the green flag to run the project",
   "upsert-handler-modal.empty-message-hint": "Please provide a message.",
   "upsert-handler-modal.message-placeholder": "message",
+  "upsert-handler-modal.no-microbit-hint": "There is no micro:bit device connected. micro:bit events will not fire until you add a device in the 'Devices' pane.",
+  "upsert-handler-modal.tabs.microbit": "micro:bit",
+  "upsert-handler-modal.tabs.pytch": "Pytch",
   "upsert-handler-modal.title": "Choose hat block"
 }
