@@ -11,7 +11,7 @@ import { ErrorReportList } from "./ErrorReportList";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import classNames from "classnames";
 import { Button } from "react-bootstrap";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { SectionWithHiddenH2 } from "../SectionWithHiddenH2";
 
 const useIdeTranslation = () => useTranslation("ide");
@@ -51,12 +51,16 @@ const Errors = () => {
 };
 
 const Devices = () => {
-  const { t } = useIdeTranslation();
-
   const content =
     (!deviceManager.supported) ? (
       <p className="info-pane-placeholder">
-        {t("info.devices.unsupported")}
+        <Trans
+          i18nKey={"info.devices.unsupported"}
+          ns="ide"
+          components={{
+            docsLink: <a href="/doc/microbit/user/index.html" />,
+          }}
+        />
       </p>
     ) : (
       <DevicesList />

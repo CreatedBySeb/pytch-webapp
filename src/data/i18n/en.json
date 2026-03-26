@@ -523,7 +523,7 @@
   "ide.info.devices.statuses.ready": "Ready",
   "ide.info.devices.statuses.unsupported": "Unsupported",
   "ide.info.devices.tab-title": "Devices",
-  "ide.info.devices.unsupported": "Unfortunately, devices are not supported in your browser. See INSERT_LINK for more information.",
+  "ide.info.devices.unsupported": "Unfortunately, devices are not supported in your browser. See <docsLink>the Pytch docs</docsLink> for more information.",
   "ide.info.errors.placeholder": "Any errors your project encounters will appear here.",
   "ide.info.errors.tab-title": "Errors",
   "ide.info.expand-button.aria-label": "Show output, errors and devices",
