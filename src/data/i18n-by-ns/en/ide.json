@@ -80,7 +80,7 @@
   "info.devices.statuses.ready": "Ready",
   "info.devices.statuses.unsupported": "Unsupported",
   "info.devices.tab-title": "Devices",
-  "info.devices.unsupported": "Unfortunately, devices are not supported in your browser. See INSERT_LINK for more information.",
+  "info.devices.unsupported": "Unfortunately, devices are not supported in your browser. See <docsLink>the Pytch docs</docsLink> for more information.",
   "info.errors.placeholder": "Any errors your project encounters will appear here.",
   "info.errors.tab-title": "Errors",
   "info.expand-button.aria-label": "Show output, errors and devices",
