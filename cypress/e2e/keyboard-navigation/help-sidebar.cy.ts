@@ -44,15 +44,15 @@ context("Kbd-nav of help sidebar", () => {
     realPress("Home");
     assertFocus("help-sidebar", [0]);
 
-    // If we add more help sections, the "9" here will need updating.
+    // If we add more help sections, the "10" here will need updating.
     realPress("End");
-    assertFocus("help-sidebar", [9]);
+    assertFocus("help-sidebar", [10]);
 
     realPress("Tab");
     assertFocus("actor-property-tab", "code");
 
     realPress(kShiftTab);
-    assertFocus("help-sidebar", [9]);
+    assertFocus("help-sidebar", [10]);
 
     cy.get(".HelpSidebarSection.category-variables").click();
     cy.get("details.pytch-method h2 code")
