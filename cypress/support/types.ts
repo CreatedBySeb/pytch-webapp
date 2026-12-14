@@ -8,6 +8,7 @@ export interface ResetDatabaseOptions {
   extraAssets?: Array<IFixtureAsset>;
   extraProjectNames?: Array<string>;
   extraWindowActions?: Array<(w: Window) => void>;
+  beforeLoadActions?: Array<(w: Window & typeof globalThis) => void>;
 }
 
 export type ArrayRGBA = [number, number, number, number];

@@ -54,13 +54,21 @@ const resetDatabaseDefaults: Required<ResetDatabaseOptions> = {
   extraAssets: [],
   extraProjectNames: [],
   extraWindowActions: [],
+  beforeLoadActions: [],
 };
 
 Cypress.Commands.add("pytchResetDatabase", (options?: ResetDatabaseOptions) => {
   let effectiveOptions = { ...resetDatabaseDefaults, ...options };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  cy.visit(effectiveOptions.initialUrl).then(async (window: any) => {
+  cy.visit(
+    effectiveOptions.initialUrl,
+    {
+      onBeforeLoad(window) {
+        effectiveOptions.beforeLoadActions.forEach((a) => a(window));
+      },
+    },
+  ).then(async (window: any) => {
     const db = window.PYTCH_CYPRESS.PYTCH_DB as DexieStorage;
     window.PYTCH_CYPRESS.instantDelays = true;
     await db.dangerDangerDeleteEverything();
