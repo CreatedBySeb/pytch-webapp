@@ -170,7 +170,7 @@ export class MicroBitDevice {
     );
   }
 
-  private set status(value: MicroBitStatus) {
+  protected set status(value: MicroBitStatus) {
     this._status = value;
 
     // Clear error reason when we are not in an error state
@@ -184,10 +184,10 @@ export class MicroBitDevice {
     store.getActions().devices.setDevices([...devices]);
   }
 
+  protected dap: DAPLink;
+  protected device: IdentifiableUSBDevice;
   private _status: MicroBitStatus = MicroBitStatus.PENDING;
   private buffer: string = "";
-  private dap: DAPLink;
-  private device: IdentifiableUSBDevice;
   private events: string[] = [];
   private flushing: boolean = false;
   private inflight: InflightCommand[] = [];
@@ -628,6 +628,36 @@ export class MicroBitDevice {
   }
 }
 
+// Only used for testing, triggered by special values
+class MockDevice extends MicroBitDevice {
+  constructor(device: IdentifiableUSBDevice) {
+    super(device);
+    // @ts-expect-error Provide reference to mock
+    this.device.pytchDevice = this;
+
+    this.dap = {
+      flash: async (buffer: BufferSource) => {
+        // @ts-expect-error Passthrough method on mock
+        await this.device.flash(buffer);
+      },
+      serialWrite: async (data: string) => {
+        // @ts-expect-error Passthrough method on mock
+        await this.device.serialWrite(data);
+      },
+    } as DAPLink;
+  }
+
+  public async connect(): Promise<void> {
+    this.status = MicroBitStatus.READY;
+  }
+
+  public async disconnect(forget?: boolean): Promise<void> {
+    if (forget) {
+      this.device.forget();
+    }
+  }
+}
+
 class DeviceManger {
   public readonly supported = "usb" in navigator;
 
@@ -768,8 +798,16 @@ class DeviceManger {
       return;
     }
 
-    console.log("Device connected: " + device.serialNumber);
-    const microbit = new MicroBitDevice(device as IdentifiableUSBDevice);
+    let microbit: MicroBitDevice;
+
+    if ("_mock" in device) {
+      console.log("Mock device connected");
+      microbit = new MockDevice(device as IdentifiableUSBDevice);
+    } else {
+      console.log("Device connected: " + device.serialNumber);
+      microbit = new MicroBitDevice(device as IdentifiableUSBDevice);
+    }
+
     this.devices.set(device.serialNumber, microbit);
     store.getActions().devices.setDevices(Array.from(this.devices.values()));
 
