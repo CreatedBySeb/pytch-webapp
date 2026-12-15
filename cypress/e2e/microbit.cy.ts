@@ -388,7 +388,7 @@ context("micro:bit functionality", () => {
       cy.pytchResetDatabase(options);
       setupProject(["Without example code"]);
 
-      cy.contains("Add script").click();
+      cy.contains("button", "Add script").click();
       cy.get("li.nav-item").contains("micro:bit").click();
 
       cy.get("li.kind-microbit").eq(idx).click();
@@ -403,7 +403,7 @@ context("micro:bit functionality", () => {
     cy.pytchResetDatabase(options);
     setupProject(["Without example code"])
 
-    cy.contains("Add script").click();
+    cy.contains("button", "Add script").click();
     cy.get("button").contains("OK").click();
 
     cy.get("textarea").type("microbit.buttons");
@@ -418,7 +418,7 @@ context("micro:bit functionality", () => {
     cy.pytchResetDatabase(options);
     setupProject(["Without example code"]);
 
-    cy.contains("Add script").click();
+    cy.contains("button", "Add script").click();
     cy.get("li.nav-item").contains("micro:bit").click();
 
     cy.get(".alert")
@@ -781,9 +781,9 @@ context("micro:bit functionality", () => {
 
     cy.get("@microbit-entry").contains("Flash").click();
 
+    hasToast("Failed to retrieve HEX file for micro:bit");
     devicesHasAlert(NO_ACTIVE_HINT);
 
-    hasToast("Failed to retrieve HEX file for micro:bit");
     cy.get("@microbit-entry").contains(".badge", "Ready").should("exist");
 
     cy.should(() => {
