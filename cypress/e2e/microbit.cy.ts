@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { deIndent } from "../common/utils";
 import { ResetDatabaseOptions } from "../support/types";
 
 const BAUD_RATE = 115200;
@@ -71,6 +72,10 @@ class FakeUSBDevice extends EventTarget {
     }
 
     return true;
+  }
+
+  public async sendEvent(data: string) {
+    this.pytchDevice.serialHandler(data + "\n");
   }
 
   public async serialWrite(data: string) {
@@ -268,21 +273,87 @@ context("micro:bit functionality", () => {
   });
 
   it("creates project with micro:bit code (per-method)", () => {
-    const [_, options] = mockWebUSB();
+    const [webusb, options] = mockWebUSB();
+    const usbDevice = webusb.createDevice();
+    usbDevice.responses = ["ok", "ok"]
+    webusb.devices = [usbDevice];
     cy.pytchResetDatabase(options);
     setupProject(["With micro:bit code", "Edit as sprites and scripts"]);
 
+    // Check the hat blocks have loaded
     cy.contains("Snake").click();
-    cy.get(".HatBlock").contains("when a button is pressed").should("exist");
+    cy.get(".HatBlock.kind-microbit").should("have.length", 2);
+
+    // Add prints so we can check if the event worked as expected
+    cy.get("textarea").eq(1).focus();
+    cy.pytchSendKeysToApp(`\nprint("moving left")`);
+    cy.get("textarea").eq(2).focus();
+    cy.pytchSendKeysToApp(`\nprint("moving right")`);
+
+    cy.pytchBuild();
+    cy.pytchShouldHaveBuiltWithoutErrors();
+
+    // Expect green flag hat block commands
+    cy.should(() => {
+      expect(usbDevice.messages.length).equals(4);
+      expect(usbDevice.messages).includes("scroll|Hi there!|False|False\n");
+      expect(usbDevice.messages).includes("play_music|BA_DING|False|False\n");
+    });
+
+    // Send the events
+    cy.then(() => {
+      usbDevice.sendEvent("button|a");
+      usbDevice.sendEvent("button|b");
+    });
+
+    // Check for the print statements
+    cy.pytchStdoutShouldEqual(deIndent(`
+      moving left
+      moving right
+    `));
   });
 
   it("creates project with micro:bit code (flat)", () => {
-    const [_, options] = mockWebUSB();
+    const [webusb, options] = mockWebUSB();
+    const usbDevice = webusb.createDevice();
+    usbDevice.responses = ["ok", "ok"]
+    webusb.devices = [usbDevice];
     cy.pytchResetDatabase(options);
     setupProject(["With micro:bit code", "Edit as one big program"]);
 
+    // Check the code has loaded
     cy.get(".ace-pytch").contains("pytch.microbit").should("exist");
     cy.pytchCodeTextShouldContain("pytch.microbit");
+
+    // Add prints so we can check if the event worked as expected
+    cy.pytchFocusEditor();
+    cy.pytchSendKeysToApp("{upArrow}".repeat(5));
+    cy.pytchSendKeysToApp(`{end}{enter}print("moving right")`);
+    cy.pytchSendKeysToApp("{upArrow}".repeat(6));
+    cy.pytchSendKeysToApp(`{end}{enter}print("moving left")`);
+
+    cy.pytchBuild();
+    cy.pytchShouldHaveBuiltWithoutErrors();
+
+    // Expect green flag hat block commands
+    cy.pytchClickStage(0, 0);
+    cy.should(() => {
+      expect(usbDevice.messages.length).equals(4);
+      expect(usbDevice.messages).includes("scroll|Hello!|False|False\n");
+      expect(usbDevice.messages).includes("play_music|BA_DING|False|False\n");
+    });
+
+    // Send the events
+    cy.then(() => {
+      usbDevice.sendEvent("button|a");
+      usbDevice.sendEvent("button|b");
+    });
+
+    // Check for the print statements
+    cy.pytchStdoutShouldEqual(deIndent(`
+      moving left
+      moving right
+    `));
   });
 
   [
