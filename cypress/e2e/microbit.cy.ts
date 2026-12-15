@@ -2,22 +2,30 @@
 
 import { ResetDatabaseOptions } from "../support/types";
 
+const BAUD_RATE = 115200;
+// Handshake retries 8 times, 2000ms apart, so 20,000ms should be comfortable
+const HANDSHAKE_TEST_TIMEOUT = 20_000;
 const IMPORT_BUT_NO_DEVICE_WARNING = "You have imported the pytch.microbit module, but have no micro:bit device active";
 const NO_ACTIVE_HINT = "There is no micro:bit device active"
 const SERIAL_PAD = "0".repeat(36);
+const UNKNOWN_DEVICE_ERROR = "appears to be having a problem";
 
-type EventHandler = (event: Event) => void;
-
-class FakeUSBDevice {
+class FakeUSBDevice extends EventTarget {
   public _mock: boolean = true;
+  public baudRate?: number;
+  public connectError?: string;
   public forgotten: boolean = false;
   public flashedBuffer?: BufferSource;
   public flashSucceeds: boolean = true;
+  public handshakeSucceeds: boolean = true;
   public messages: string[] = [];
+  public resetCount: number = 0;
+  public resetSucceeds: boolean = true;
   public responses: string[] = [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public pytchDevice: any;  // See MockDevice in device-manager.ts
   public serialNumber: string;
+  public setBaudRateSucceeds: boolean = true;
 
   private webusb: FakeWebUSB;
 
@@ -26,18 +34,28 @@ class FakeUSBDevice {
   }
 
   constructor(webusb: FakeWebUSB, serial: string) {
+    super();
     this.webusb = webusb;
     this.serialNumber = serial;
+  }
+
+  public async connect() {
+    // Wait one second to allow messages to show
+    this.sleep(1000);
+
+    if (this.connectError) {
+      throw this.webusb.fakeError(this.connectError + " (Mocked)");
+    }
   }
 
   public async flash(buffer: BufferSource): Promise<void> {
     this.flashedBuffer = buffer;
 
     // Wait one second to allow messages to show
-    await new Promise((resolve) => this.webusb.window.setTimeout(resolve, 1000));
+    this.sleep(1000);
 
     if (!this.flashSucceeds) {
-      throw new this.webusb.window.Error();
+      throw this.webusb.fakeError("Mock flash failure");
     }
   }
 
@@ -45,10 +63,22 @@ class FakeUSBDevice {
     this.forgotten = true;
   }
 
+  public async reset() {
+    this.resetCount += 1;
+
+    if (!this.resetSucceeds) {
+      throw this.webusb.fakeError("Mock reset failure");
+    }
+
+    return true;
+  }
+
   public async serialWrite(data: string) {
     this.messages.push(data);
 
     if (data.startsWith("hello")) {
+      if (!this.handshakeSucceeds) return;
+
       this.pytchDevice.serialHandler("ok|microbit|2.1.1|0.1\n");
       return;
     }
@@ -59,34 +89,35 @@ class FakeUSBDevice {
       this.pytchDevice.serialHandler(response + "\n");
     }
   }
+
+  public async setBaudRate(rate: number) {
+    if (!this.setBaudRateSucceeds) {
+      throw this.webusb.fakeError("Mock set baud rate failure");
+    }
+
+    this.baudRate = rate;
+  }
+
+  private async sleep(timeout: number) {
+    await new Promise((resolve) => {
+      this.webusb.window.setTimeout(resolve, timeout);
+    });
+  }
 }
 
-class FakeWebUSB {
+class FakeWebUSB extends EventTarget {
   public devices: FakeUSBDevice[] = [];
-  public eventHandlers: Record<string, EventHandler[]> = {};
   public pendingPair: FakeUSBDevice[] = [];
   // This is only available once the test has begun
   declare window: Window & typeof globalThis;
   private increment: number = 0;
 
-  public addEventListener(event: string, handler: EventHandler) {
-    if (!Object.hasOwn(this.eventHandlers, event)) {
-      this.eventHandlers[event] = [];
-    }
-
-    this.eventHandlers[event].push(handler);
-  }
-
   public connect(device: FakeUSBDevice) {
     this.devices.push(device);
 
-    const handlers = this.eventHandlers["connect"] ?? [];
-
-    handlers.forEach((h) => {
-      const event = new Event("connect");
-      Object.assign(event, { device });
-      h(event);
-    });
+    const event = new Event("connect");
+    Object.assign(event, { device });
+    this.dispatchEvent(event);
   }
 
   public createDevice(revision: string = "9906"): FakeUSBDevice {
@@ -101,13 +132,9 @@ class FakeWebUSB {
   public disconnect(device: FakeUSBDevice) {
     this.devices = this.devices.filter((d) => d != device);
 
-    const handlers = this.eventHandlers["disconnect"] ?? [];
-
-    handlers.forEach((h) => {
-      const event = new Event("disconnect");
-      Object.assign(event, { device });
-      h(event);
-    });
+    const event = new Event("disconnect");
+    Object.assign(event, { device });
+    this.dispatchEvent(event);
   }
 
   /**
@@ -129,19 +156,6 @@ class FakeWebUSB {
 
   public getDevices() {
     return Promise.resolve(this.devices);
-  }
-
-  public removeEventListener(event: string, handler: EventHandler) {
-    const handlers = this.eventHandlers[event] || [];
-    const filtered = handlers.filter((h) => h !== handler);
-
-    if (handlers.length === filtered.length) {
-      throw new Error(
-        "FakeWebUSB: Tried to remove handler that was never added"
-      );
-    }
-
-    this.eventHandlers[event] = filtered;
   }
 
   public async requestDevice() {
@@ -208,7 +222,7 @@ context("micro:bit functionality", () => {
       .should("exist");
   };
 
-  it("shows message when unsupported", () => {
+  it("shows message when WebUSB unsupported", () => {
     cy.pytchExactlyOneProject({
       beforeLoadActions: [
         (window) => {
@@ -383,6 +397,9 @@ context("micro:bit functionality", () => {
       .get("@microbit-entry")
       .contains(".badge", "Active")
       .should("exist");
+
+    cy.should(() => expect(usbDevice.baudRate).equals(BAUD_RATE));
+    cy.should(() => expect(usbDevice.resetCount).greaterThan(0));
   });
 
   it("connects automatically to a paired device on load", () => {
@@ -405,6 +422,9 @@ context("micro:bit functionality", () => {
     cy.get("@microbit-entry")
       .contains(".badge", "Active")
       .should("exist");
+
+    cy.should(() => expect(usbDevice.baudRate).equals(BAUD_RATE));
+    cy.should(() => expect(usbDevice.resetCount).greaterThan(0));
   });
 
   it("connects automatically to a paired device when attached", () => {
@@ -430,6 +450,135 @@ context("micro:bit functionality", () => {
     cy.get("@microbit-entry")
       .contains(".badge", "Active")
       .should("exist");
+
+    cy.should(() => expect(usbDevice.baudRate).equals(BAUD_RATE));
+    cy.should(() => expect(usbDevice.resetCount).greaterThan(0));
+  });
+
+  [
+    ["device is busy", "Unable to claim interface", "is in use by another tab or application"],
+    ["DAP state is corrupt", "Bad response for 8 -> 17", "is stuck, you will need to re-connect it"],
+    ["unknown connection failure", "Unexpected error", UNKNOWN_DEVICE_ERROR],
+  ].forEach(([suffix, error, alert]) => {
+    it(`displays error when ${suffix}`, () => {
+      const [webusb, options] = mockWebUSB();
+      const usbDevice = webusb.createDevice();
+      usbDevice.connectError = error;
+      webusb.devices = [usbDevice];
+      cy.pytchExactlyOneProject(options);
+
+      openDevicesPane();
+
+      cy.get(".DevicesPane li")
+        .contains("micro:bit")
+        .as("microbit-entry")
+        .should("exist");
+
+      cy.get("@microbit-entry")
+        .contains(`(${usbDevice.discriminator})`)
+        .should("exist");
+
+      cy.get("@microbit-entry")
+        .contains(".badge", "Error")
+        .should("exist");
+
+      devicesHasAlert(
+        `A micro:bit device (${usbDevice.discriminator}) ${alert}`,
+      );
+
+      cy.should(() => expect(usbDevice.baudRate).equals(undefined));
+      cy.should(() => expect(usbDevice.resetCount).equals(0));
+    });
+  });
+
+  it("displays error when setting baud rate fails", () => {
+    const [webusb, options] = mockWebUSB();
+    const usbDevice = webusb.createDevice();
+    usbDevice.setBaudRateSucceeds = false;
+    webusb.devices = [usbDevice];
+    cy.pytchExactlyOneProject(options);
+
+    openDevicesPane();
+
+    cy.get(".DevicesPane li")
+      .contains("micro:bit")
+      .as("microbit-entry")
+      .should("exist");
+
+    cy.get("@microbit-entry")
+      .contains(`(${usbDevice.discriminator})`)
+      .should("exist");
+
+    cy.get("@microbit-entry")
+      .contains(".badge", "Error")
+      .should("exist");
+
+    devicesHasAlert(
+      `A micro:bit device (${usbDevice.discriminator}) ${UNKNOWN_DEVICE_ERROR}`,
+    );
+
+    cy.should(() => expect(usbDevice.baudRate).equals(undefined));
+    cy.should(() => expect(usbDevice.resetCount).equals(0));
+  });
+
+  it("displays error when resetting fails", () => {
+    const [webusb, options] = mockWebUSB();
+    const usbDevice = webusb.createDevice();
+    usbDevice.resetSucceeds = false;
+    webusb.devices = [usbDevice];
+    cy.pytchExactlyOneProject(options);
+
+    openDevicesPane();
+
+    cy.get(".DevicesPane li")
+      .contains("micro:bit")
+      .as("microbit-entry")
+      .should("exist");
+
+    cy.get("@microbit-entry")
+      .contains(`(${usbDevice.discriminator})`)
+      .should("exist");
+
+    cy.get("@microbit-entry")
+      .contains(".badge", "Error")
+      .should("exist");
+
+    devicesHasAlert(
+      `A micro:bit device (${usbDevice.discriminator}) ${UNKNOWN_DEVICE_ERROR}`,
+    );
+
+    cy.should(() => expect(usbDevice.baudRate).equals(BAUD_RATE));
+    cy.should(() => expect(usbDevice.resetCount).equals(1));
+  });
+
+  it("displays error when handshake fails", () => {
+    const [webusb, options] = mockWebUSB();
+    const usbDevice = webusb.createDevice();
+    usbDevice.handshakeSucceeds = false;
+    webusb.devices = [usbDevice];
+    cy.pytchExactlyOneProject(options);
+
+    openDevicesPane();
+
+    cy.get(".DevicesPane li")
+      .contains("micro:bit")
+      .as("microbit-entry")
+      .should("exist");
+
+    cy.get("@microbit-entry")
+      .contains(`(${usbDevice.discriminator})`)
+      .should("exist");
+
+    cy.get("@microbit-entry")
+      .contains(".badge", "Error", { timeout: HANDSHAKE_TEST_TIMEOUT })
+      .should("exist");
+
+    devicesHasAlert(
+      `A micro:bit device (${usbDevice.discriminator}) is not responding`,
+    );
+
+    cy.should(() => expect(usbDevice.baudRate).equals(BAUD_RATE));
+    cy.should(() => expect(usbDevice.resetCount).equals(1));
   });
 
   it("disconnects a paired device", () => {
@@ -576,15 +725,49 @@ context("micro:bit functionality", () => {
     });
   });
 
-  [
-    ["0000", "V0.0"],
-    ["9900", "V1.3"],
-    ["9901", "V1.5"],
-    ["9903", "V2.0"],
-    ["9904", "V2.0"],
-    ["9905", "V2.20"],
-    ["9906", "V2.21"],
-  ].forEach(([serial, revision]) => {
+  it("handles device unresponsive after flash", () => {
+    const [webusb, options] = mockWebUSB();
+    const usbDevice = webusb.createDevice();
+    webusb.devices = [usbDevice];
+    cy.pytchExactlyOneProject(options);
+
+    openDevicesPane();
+
+    cy.get(".DevicesPane li")
+      .contains("micro:bit")
+      .as("microbit-entry")
+      .should("exist");
+
+    cy.get("@microbit-entry")
+      .contains(".badge", "Active")
+      .should("exist");
+
+    cy.then(() => usbDevice.handshakeSucceeds = false);
+
+    cy.get("@microbit-entry").contains("Flash").click();
+
+    devicesHasAlert(NO_ACTIVE_HINT);
+
+    cy.get("@microbit-entry")
+      .contains("Error", { timeout: HANDSHAKE_TEST_TIMEOUT })
+      .should("exist");
+
+    devicesHasAlert(`A micro:bit device (${usbDevice.discriminator}) is not responding`);
+
+    cy.should(() => {
+      expect(usbDevice.flashedBuffer).not.equals(undefined);
+    });
+  });
+
+  ([
+    ["0000", "V0.0", false],
+    ["9900", "V1.3", false],
+    ["9901", "V1.5", true],
+    ["9903", "V2.0", true],
+    ["9904", "V2.0", true],
+    ["9905", "V2.20", true],
+    ["9906", "V2.21", true],
+  ] as const).forEach(([serial, revision, supported]) => {
     it(`maps board revision correctly (${serial})`, () => {
       const [webusb, options] = mockWebUSB();
       const usbDevice = webusb.createDevice(serial);
@@ -605,6 +788,22 @@ context("micro:bit functionality", () => {
       cy.get("@microbit-entry")
         .contains(revision)
         .should("exist");
+
+      if (supported) {
+        cy.get("@microbit-entry")
+          .contains("Unsupported")
+          .should("not.exist");
+
+        cy.get("@microbit-entry")
+          .contains(".badge", "Active")
+          .should("exist");
+      } else {
+        cy.get("@microbit-entry")
+          .contains("Unsupported")
+          .should("exist");
+
+        devicesHasAlert("The attached micro:bit is not supported by Pytch");
+      }
     });
   });
 });

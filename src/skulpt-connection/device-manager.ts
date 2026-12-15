@@ -202,7 +202,7 @@ export class MicroBitDevice {
     const transport = new WebUSB(device);
     this.dap = new DAPLink(transport, DAP_PROTOCOL_SWD);
 
-    if (this.revision[0] === 1 && this.revision[1] !== 5) {
+    if (this.revision[0] !== 2 && !(this.revision[0] === 1 && this.revision[1] === 5)) {
       this.status = MicroBitStatus.UNSUPPORTED;
     }
   }
@@ -234,7 +234,8 @@ export class MicroBitDevice {
 
       this.status = MicroBitStatus.ERRORED;
       console.error("Failed to connect via DAPLink to micro:bit");
-      throw e;
+      console.error(e);
+      return;
     }
 
     try {
@@ -244,7 +245,8 @@ export class MicroBitDevice {
       console.error(
         "Failed to set serial baud rate to " + MicroBitDevice.BAUD_RATE
       );
-      throw e;
+      console.error(e);
+      return;
     }
 
     try {
@@ -252,7 +254,8 @@ export class MicroBitDevice {
     } catch (e) {
       this.status = MicroBitStatus.ERRORED;
       console.error("Failed to reset device via DAPLink");
-      throw e;
+      console.error(e);
+      return;
     }
 
     // Ensure listener is removed first to avoid any duplicates
@@ -630,25 +633,23 @@ export class MicroBitDevice {
 
 // Only used for testing, triggered by special values
 class MockDevice extends MicroBitDevice {
-  constructor(device: IdentifiableUSBDevice) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  constructor(device: any) {
     super(device);
     // @ts-expect-error Provide reference to mock
     this.device.pytchDevice = this;
 
     this.dap = {
-      flash: async (buffer: BufferSource) => {
-        // @ts-expect-error Passthrough method on mock
-        await this.device.flash(buffer);
-      },
-      serialWrite: async (data: string) => {
-        // @ts-expect-error Passthrough method on mock
-        await this.device.serialWrite(data);
-      },
+      connect: () => device.connect(),
+      flash: (buffer) => device.flash(buffer),
+      on: (event, listener) => device.addEventListener(event, listener),
+      removeListener: (event, listener) =>
+        device.removeEventListener(event, listener),
+      reset: () => device.reset(),
+      serialWrite: (data) => device.serialWrite(data),
+      setSerialBaudrate: (rate?) => device.setBaudRate(rate),
+      startSerialRead: async () => {},
     } as DAPLink;
-  }
-
-  public async connect(): Promise<void> {
-    this.status = MicroBitStatus.READY;
   }
 
   public async disconnect(forget?: boolean): Promise<void> {
