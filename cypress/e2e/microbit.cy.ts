@@ -305,6 +305,28 @@ context("micro:bit functionality", () => {
     });
   });
 
+  [
+    ["button", "when a button is pressed"],
+    ["gesture", "when up gesture is detected"],
+    ["pin high", "when pin 0 is high"],
+    ["pin low", "when pin 0 is low"],
+    ["sound", "when sound level becomes loud"],
+  ].forEach(([suffix, pytch], idx) => {
+    it(`adds micro:bit hat block via modal in per-method (${suffix})`, () => {
+      const [_, options] = mockWebUSB();
+      cy.pytchResetDatabase(options);
+      setupProject(["Without example code"]);
+
+      cy.contains("Add script").click();
+      cy.get("li.nav-item").contains("micro:bit").click();
+
+      cy.get("li.kind-microbit").eq(idx).click();
+      cy.get("button").contains("OK").click();
+
+      cy.get(".HatBlock").contains(pytch).should("exist");
+    });
+  });
+
   it("shows warning when pytch.microbit is used but no device is connected (per-method - code)", () => {
     const [_, options] = mockWebUSB();
     cy.pytchResetDatabase(options);
