@@ -455,10 +455,24 @@ export class ScriptOps {
           return /when I start as a clone/;
         case "clicked":
           return /when .* clicked/;
+        case "microbit:button":
+          return /when .* button is pressed/;
+        case "microbit:gesture":
+          return /when .* gesture is detected/;
+        case "microbit:pin_high":
+          return /when pin .* is high/;
+        case "microbit:pin_low":
+          return /when pin .* is low/;
+        case "microbit:sound":
+          return /when sound level becomes .*/;
         default:
           return assertNever(eventKind);
       }
     })();
+
+    if (eventKind.startsWith("microbit")) {
+      cy.contains(".UpsertHandlerModal .nav-item", "micro:bit").click();
+    }
 
     cy.get("li.EventKindOption").contains(match).click();
   }

@@ -631,14 +631,21 @@ export class MicroBitDevice {
   }
 }
 
-// Only used for testing, triggered by special values
+/**
+ * Special subclass of {@link MicroBitDevice} used for Cypress testing
+ *
+ * This is used in place of {@link MicroBitDevice} by {@link DeviceManager} when
+ * the `USBDevice` object has the unspecified `_mock` property, which is
+ * specified by the `FakeUSBDevice` mock in the integration tests
+ */
 class MockDevice extends MicroBitDevice {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   constructor(device: any) {
     super(device);
-    // @ts-expect-error Provide reference to mock
+    // @ts-expect-error Provide mock with reference to this object
     this.device.pytchDevice = this;
 
+    // Proxy mocked parts of the DAPLink interface to the FakeUSBDevice
     this.dap = {
       connect: () => device.connect(),
       flash: (buffer) => device.flash(buffer),
@@ -647,7 +654,7 @@ class MockDevice extends MicroBitDevice {
         device.removeEventListener(event, listener),
       reset: () => device.reset(),
       serialWrite: (data) => device.serialWrite(data),
-      setSerialBaudrate: (rate?) => device.setBaudRate(rate),
+      setSerialBaudrate: (rate?) => device.setSerialBaudrate(rate),
       startSerialRead: async () => {},
     } as DAPLink;
   }
