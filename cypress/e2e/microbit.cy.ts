@@ -161,6 +161,9 @@ class FakeUSBDevice extends EventTarget {
 
       this.pytchDevice.serialHandler("ok|microbit|2.1.1|0.1\n");
       return;
+    } else if (data.startsWith("reset")) {
+      this.pytchDevice.serialHandler("ok\n");
+      return;
     }
 
     const response = this.responses.shift();
@@ -226,6 +229,7 @@ class FakeWebUSB extends EventTarget {
    *
    * @param revision The serial revision of the board, defaults to 9906 which is
    *  V2.21
+   * @returns The created {@link FakeUSBDevice}
    */
   public createDevice(revision: string = "9906"): FakeUSBDevice {
     this.increment += 1;
@@ -234,6 +238,17 @@ class FakeWebUSB extends EventTarget {
       [revision, SERIAL_PAD, this.increment.toString(16).padStart(8, "0")]
         .join("")
     );
+  }
+
+  /**
+   * Creates a number of {@link FakeUSBDevice} instances using the default
+   * revision
+   *
+   * @param count The number of devices to create
+   * @returns An array of {@link FakeUSBDevice}
+   */
+  public createDevices(count: number): FakeUSBDevice[] {
+    return [...Array(count).keys()].map(() => this.createDevice());
   }
 
   /**
@@ -588,6 +603,24 @@ context("connecting micro:bits", () => {
       expect(usbDevice.resetCount).equals(1);
     });
   });
+
+  it("connects to multiple devices", () => {
+    const [webusb, options] = mockWebUSB();
+    const [firstDevice, secondDevice] = webusb.createDevices(2);
+    webusb.devices = [firstDevice];
+    cy.pytchExactlyOneProject(options);
+
+    openDevicesPane();
+
+    shouldHaveMicroBit(firstDevice);
+    shouldHaveBadge(firstDevice, "Active");
+
+    cy.then(() => webusb.connect(secondDevice));
+
+    shouldHaveMicroBit(secondDevice);
+    shouldHaveBadge(secondDevice, "Ready");
+    shouldHaveBadge(firstDevice, "Active");
+  });
 });
 
 context("micro:bit management", () => {
@@ -646,6 +679,78 @@ context("micro:bit management", () => {
     cy.should(() => {
       expect(usbDevice.forgotten).equals(true);
     });
+  });
+
+  it("can swap active device", () => {
+    const [webusb, options] = mockWebUSB();
+    const [firstDevice, secondDevice] = webusb.createDevices(2);
+    webusb.devices = [firstDevice, secondDevice];
+    cy.pytchExactlyOneProject(options);
+
+    openDevicesPane();
+
+    shouldHaveMicroBit(firstDevice);
+    shouldHaveBadge(firstDevice, "Active");
+
+    shouldHaveMicroBit(secondDevice);
+    shouldHaveBadge(secondDevice, "Ready");
+
+    cy.get(`@microbit-${secondDevice.discriminator}`)
+      .contains("button", "Make Active")
+      .click();
+
+    shouldHaveBadge(secondDevice, "Active");
+    shouldHaveBadge(firstDevice, "Ready");
+  });
+
+  it.only("limits control to active device", () => {
+    const [webusb, options] = mockWebUSB();
+    const [firstDevice, secondDevice] = webusb.createDevices(2);
+    webusb.devices = [firstDevice, secondDevice];
+    cy.pytchResetDatabase(options);
+    setupProject(["Without example code"]);
+
+    cy.contains("button", "Add script").click();
+    ScriptOps.selectHatBlock("green-flag");
+    cy.get("button").contains("OK").click();
+
+    cy.contains("button", "Add script").click();
+    cy.get("li.nav-item").contains("micro:bit").click();
+    ScriptOps.selectHatBlock("microbit:button");
+    cy.get("button").contains("OK").click();
+
+    assertHatBlockLabels([
+      "when green flag clicked",
+      "when a button is pressed",
+    ]);
+
+    cy.get("textarea").eq(0).focus();
+    cy.pytchSendKeysToApp(`microbit.scroll_text("Hello!")`);
+
+    cy.get("textarea").eq(1).focus();
+    cy.pytchSendKeysToApp(`print("Button pressed")`);
+
+    cy.pytchBuild();
+    cy.pytchShouldHaveBuiltWithoutErrors();
+
+    cy.should(() => {
+      expect(firstDevice.messages.length).greaterThan(2);
+      expect(firstDevice.messages).includes("scroll|Hello!|False|False\n");
+      expect(secondDevice.messages.length).lessThan(3);
+      expect(secondDevice.messages).not.includes("scroll|Hello!|False|False\n");
+    });
+
+    cy.then(() => {
+      secondDevice.sendEvent("button|a");
+    });
+
+    cy.pytchStdoutShouldEqual("");
+
+    cy.then(() => {
+      firstDevice.sendEvent("button|a");
+    });
+
+    cy.pytchStdoutShouldContain("Button pressed");
   });
 
   it("flashes a device", () => {
